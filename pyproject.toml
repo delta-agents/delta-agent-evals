@@ -24,6 +24,14 @@ Repository = "https://github.com/delta-agents/delta-agent-evals"
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.8"]
+notebooks = [
+    "anywidget",
+    "httpx",
+    "jupyterlab",
+    "jupyterlab-widgets",
+    "openai",
+    "python-dotenv",
+]
 docs = [
     "markdown-exec>=1.14.0",
     "mkdocstrings-python>=2.0.11",
