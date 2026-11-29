@@ -1,6 +1,6 @@
 # Maps
 
-For an answer that is a map per lead time, a `Grid`: `fss_2d` of `scores` gives the Fractions Skill Score (FSS) per lead time, with `window_size` swept by `each(...)`. A wider window forgives a map that is a little off.
+For an answer that is a map per hour, a `Grid`: how well the agent places the water, also when it is a little off, as the Fractions Skill Score (FSS, `fss_2d`) per hour. A wider window (`window_size`, swept by `each(...)`) forgives a map that is a little off.
 
 **Use case:** where is the water after a dike breach, every hour? The agent places the water one 25 m pixel too far east every hour.
 

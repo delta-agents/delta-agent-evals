@@ -1,6 +1,6 @@
 # Comparing agents
 
-For two agents side by side: `.on(agent=..., without_tools=...)` adds an `agent` dimension to the mean absolute error (MAE), and the Diebold-Mariano test of `scores` (`scores.stats.statistical_tests.diebold_mariano`) says whether the difference in error per question holds.
+Is one agent really better than another, or is it chance? `.on(agent=..., without_tools=...)` puts both side by side, here with the mean absolute error (MAE), and the Diebold-Mariano test of `scores` (`scores.stats.statistical_tests.diebold_mariano`) says whether the difference in error per question holds.
 
 **Use case:** is the agent with a flood model better than the same language model without tools, which can only guess the water depth?
 

@@ -1,15 +1,14 @@
 # How good are an AI agent's answers?
 
-delta-agent-evals measures the answers of an artificial intelligence (AI) agent with the statistics that water and weather science use to test their
-models. An agent's answer is treated like a model result, the reference answer like the observation,
-and any metric of [scores](https://github.com/nci/scores) compares the two over a dataset of
-questions run with [pydantic-evals](https://ai.pydantic.dev/evals/).
+delta-agent-evals scores the answers of an artificial intelligence (AI) agent against reference
+answers: how often they pass, how far off they are, how consistent they are over repeated runs, and
+what a tool adds. The questions run in [pydantic-evals](https://ai.pydantic.dev/evals/); the numbers
+come from [scores](https://github.com/nci/scores), built to verify water and weather models.
 
-- Numbers, yes or no, probabilities, ensembles and maps per lead time
-- Ratios such as the probability of detection (POD), the critical success index (CSI) and the Fractions
-  Skill Score (FSS) pooled over all questions, not averaged per question
-- Agents side by side, against a baseline, with the Diebold-Mariano test of `scores`
-- How readers take probability words and water terms in an answer
+- Answers as a number, a yes or no, a probability, several values at once or a map per hour
+- Pass rates counted over all questions together, not averaged per question
+- Agents side by side: with and without a tool, or one model against another
+- Whether people understand the answer: probability words and water jargon
 
 Developed for [Delta Agents](https://delta-agents.nl) by [HKV lijn in water](https://www.hkv.nl); it
 works with any agent evaluated with pydantic-evals.

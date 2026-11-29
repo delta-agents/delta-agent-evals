@@ -5,11 +5,11 @@
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
-**delta-agent-evals** brings water and weather science verification to artificial intelligence (AI)
-agents. Treat an agent's answer as the forecast, the reference as the observation, and compare them
-with any [scores](https://github.com/nci/scores) metric on a question dataset run in
-[pydantic-evals](https://ai.pydantic.dev/evals/). A single function, `verify`, handles numbers, yes
-or no, probabilities, ensembles, and maps per lead time.
+**delta-agent-evals** scores the answers of artificial intelligence (AI) agents against reference
+answers: how often they pass, how far off they are, how consistent they are over runs, and what a tool
+adds. The questions run in [pydantic-evals](https://ai.pydantic.dev/evals/); the numbers come from
+[scores](https://github.com/nci/scores), built to verify water and weather models. A single function,
+`verify`, handles numbers, yes or no, probabilities, ensembles, and maps per lead time.
 
 *Developed by [HKV lijn in water](https://www.hkv.nl) for [Delta Agents](https://delta-agents.nl).*
 
@@ -19,6 +19,8 @@ Explore the [documentation site](https://delta-agents.github.io/delta-agent-eval
 measure category, each with an interactive figure showing how the score is built. Language models
 can read it via [llms.txt](https://delta-agents.github.io/delta-agent-evals/llms.txt) and
 [llms-full.txt](https://delta-agents.github.io/delta-agent-evals/llms-full.txt).
+[notebooks/overstroomik_eval.ipynb](notebooks/overstroomik_eval.ipynb) evaluates real agents with and
+without a tool: pass rate, error, consistency, tool calls, seconds and tokens per run.
 
 ## Example
 
@@ -84,10 +86,10 @@ fss["fss_2d"]  # per hour: 1.00, 0.75, 0.67 per 25 m pixel; 1.00, 0.92, 0.83 ove
 - Apply any metric from `scores` to a pydantic-evals report through one entry point: `verify`.
 - Evaluate scalars (numbers, yes or no, probabilities) and multidimensional types: `Grid`,
   `Ensemble`, `Series`, or anything with `to_xarray()`.
-- Pool ratios over all questions rather than averaging per question; omit missing answers and count
-  them per agent.
-- Use repeated runs as an ensemble; sweep options with `each(...)`.
-- Compare agents side by side, with the Diebold-Mariano test of `scores`.
+- Count pass rates over all questions rather than averaging per question; count runs without an
+  answer per agent.
+- Repeat a question to see how consistent an agent is; sweep options with `each(...)`.
+- Compare agents side by side, with and without a tool, and test the difference with `scores`.
 - Check reader interpretation: probability words like "likely" per reader (`PHRASES`) and water
   terms most laypeople misread (`Jargon`), also on live traffic.
 - Get one `Verification`: an xarray Dataset, tidy table, and [Observable
