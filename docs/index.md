@@ -8,7 +8,7 @@ questions run with [pydantic-evals](https://ai.pydantic.dev/evals/).
 - Numbers, yes or no, probabilities, ensembles and maps per lead time
 - Ratios such as the probability of detection (POD), the critical success index (CSI) and the Fractions
   Skill Score (FSS) pooled over all questions, not averaged per question
-- Agents side by side, against a baseline, with a skill score and a paired bootstrap
+- Agents side by side, against a baseline, with the Diebold-Mariano test of `scores`
 - How readers take probability words and water terms in an answer
 
 Developed for [Delta Agents](https://delta-agents.nl) by [HKV lijn in water](https://www.hkv.nl); it

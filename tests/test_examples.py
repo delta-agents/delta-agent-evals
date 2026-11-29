@@ -4,12 +4,13 @@ import re
 import runpy
 from pathlib import Path
 
+import comparing_agents
 import continuous_errors
 import ensembles
+import numpy as np
 import plain_language
 import probability_words
 import pytest
-import skill_and_significance
 import spatial_fss
 import yes_or_no
 
@@ -41,20 +42,16 @@ def test_yes_or_no():
 
 
 def test_spatial_fss():
-    # reference wet columns 0-1, 0-3, 0-5; the agent's 0-1, 1-4, 2-7. Wet are 2, 4 and 6 of 10 columns per
-    # hour, so f0 = 0.2, 0.4, 0.6 and FSS_useful = 0.5 + f0 / 2 = 0.6, 0.7, 0.8
-    useful = spatial_fss.maps["fss_useful"].sel(window_size=1).values.tolist()
-    assert useful == pytest.approx([0.6, 0.7, 0.8])
+    # reference wet columns 0-1, 0-3, 0-5; the agent's 0-1, 1-4, 2-7
+    fss = spatial_fss.maps["fss_2d"]
+    assert spatial_fss.maps["window_size"].values.tolist() == [(1, 1), (3, 3)]
     # per pixel, FSS = 1 - mismatches / (wet in answer + wet in reference), per row of the polder:
-    # 1 - 0/4 = 1 >= 0.6, 1 - 2/8 = 0.75 >= 0.7, 1 - 4/12 = 0.667 < 0.8 -> useful for two hours
-    fss = spatial_fss.maps["fss"]
-    assert fss.sel(window_size=1).values.tolist() == pytest.approx([1, 0.75, 2 / 3])
+    # 1 - 0/4 = 1, 1 - 2/8 = 0.75, 1 - 4/12 = 0.667
+    assert fss.isel(window_size=0).values.tolist() == pytest.approx([1, 0.75, 2 / 3])
     # over 3 x 3 pixels the fractions of wet columns in the 8 windows (centred on columns 1-8) are compared:
     # at 16:00 reference 3,3,2,1,0,0,0,0 and answer 2,3,3,2,1,0,0,0 thirds -> 1 - 4 / (23 + 27) = 0.92;
-    # at 17:00 reference 3,3,3,3,2,1,0,0 and answer 1,2,3,3,3,3,2,1 thirds -> 1 - 15 / (41 + 46) = 0.828 >= 0.8
-    assert fss.sel(window_size=3).values.tolist() == pytest.approx([1, 1 - 4 / 50, 1 - 15 / 87])
-    # so the map is useful for two hours per 25 m pixel and for all three hours at 75 m
-    assert spatial_fss.maps["skillful_lead_time"].values.tolist() == [120, 180]
+    # at 17:00 reference 3,3,3,3,2,1,0,0 and answer 1,2,3,3,3,3,2,1 thirds -> 1 - 15 / (41 + 46) = 0.828
+    assert fss.isel(window_size=1).values.tolist() == pytest.approx([1, 1 - 4 / 50, 1 - 15 / 87])
 
 
 def test_ensembles():
@@ -78,14 +75,16 @@ def test_ensembles():
     assert values(ensembles.ranks, "rank_histogram") == pytest.approx([1 / 3, 0, 1 / 3, 1 / 3, 0])
 
 
-def test_skill_and_significance():
-    assert values(skill_and_significance.errors, "mae") == pytest.approx([0.65 / 4, 5 / 4])
-    assert float(skill_and_significance.skill["mae"].sel(agent="agent")) == pytest.approx(1 - 0.65 / 5)
+def test_comparing_agents():
+    assert values(comparing_agents.errors, "mae") == pytest.approx([0.65 / 4, 5 / 4])
     # per question the agent's error minus the guess's: 0.05 - 0.5, 0.2 - 0.5, 0 - 1.5, 0.4 - 2.5
-    bootstrap = skill_and_significance.bootstrap
-    assert float(bootstrap["mean_d"]) == pytest.approx((-0.45 - 0.3 - 1.5 - 2.1) / 4)
-    # every difference is negative, so every bootstrap mean is: the agent is better in all of them
-    assert float(bootstrap["a_better"]) == 1.0 and float(bootstrap["ci_upper"]) < 0
+    d = np.array([-0.45, -0.3, -1.5, -2.1])
+    # Diebold-Mariano for 1-step differences: mean / sqrt(variance / n), times sqrt((n - 1) / n) (Harvey et al.)
+    statistic = d.mean() / np.sqrt(d.var() / 4) * np.sqrt(3 / 4)
+    test = comparing_agents.test.squeeze()
+    assert float(test["mean"]) == pytest.approx(d.mean()) and float(test["dm_test_stat"]) == pytest.approx(statistic)
+    # with four questions the 95% interval of the mean difference, from Student's t, still holds 0
+    assert float(test["ci_lower"]) < 0 < float(test["ci_upper"])
 
 
 def test_probability_words():

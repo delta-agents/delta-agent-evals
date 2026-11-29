@@ -1,4 +1,4 @@
-"""Maps: the Fractions Skill Score per lead time, its useful level and the skillful lead time.
+"""Maps: the Fractions Skill Score of `scores` per lead time, over windows of 1 and 3 pixels.
 
 Use case: where is the water after a dike breach, every hour? A polder of 3 x 10 pixels of 25 m
 with the breach on its west side. In the reference, a model run, the water covers two more pixels
@@ -8,8 +8,9 @@ every hour. Small enough to count by hand: see tests/test_examples.py.
 
 import numpy as np
 from pydantic_evals import Case, Dataset
+from scores.spatial import fss_2d
 
-from delta_agent_evals import Grid, each, fss, verify
+from delta_agent_evals import Grid, each, verify
 
 COLUMNS = np.arange(10)
 
@@ -37,4 +38,12 @@ async def agent(question: str) -> Grid:
 
 
 report = dataset.evaluate_sync(agent, progress=False)
-maps = verify(None, fss, event_threshold=0.5, window_size=each(1, 3)).on(report)
+maps = verify(
+    None,
+    fss_2d,
+    event_threshold=0.5,
+    window_size=each((1, 1), (3, 3)),
+    spatial_dims=("y", "x"),
+    preserve_dims=["lead_time"],
+    threshold_operator=np.greater_equal,
+).on(report)

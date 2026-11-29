@@ -37,12 +37,10 @@ to every metric; an option given as `each(...)` is swept and becomes a coordinat
 verify(None, percent_within_x, threshold=each(0.1, 0.25, 0.5))
 ```
 
-Where `scores` has no single metric, delta-agent-evals adds one in the same form:
-
-- `contingency`: the probability of detection (POD), false alarm ratio (FAR), critical success index (CSI)
-  and frequency bias from one table over all questions and runs
-- `fss`: the Fractions Skill Score (FSS) per lead time, its useful level 0.5 + f0/2 with f0 the observed
-  fraction of events, and the skillful lead time
+All statistics come from `scores`; what `scores` does not have, delta-agent-evals does not compute. Only
+`contingency` puts the measures of one contingency table of `scores` in the same form: the probability of
+detection (POD), false alarm ratio (FAR), critical success index (CSI) and frequency bias, over all
+questions and runs.
 
 ## The result
 
@@ -53,13 +51,10 @@ Where `scores` has no single metric, delta-agent-evals adds one in the same form
 
 ```python
 errors = verify(None, mae).on(agent=report, without_tools=baseline)
-errors.skill("without_tools")  # 1 - error / error without tools
 ```
 
-`.skill(...)` is for errors, where 0 is perfect. `.paired_bootstrap(a, b)` needs a score per
-question (`preserve_dims=["question"]`) and holds for scores that add up over questions, such as the mean absolute error (MAE),
-Brier and the continuous ranked probability score (CRPS), not for ratios or the root mean
-squared error (RMSE).
+Whether a difference holds is a question for the statistical tests of `scores`, such as its
+Diebold-Mariano test on the difference in error per question: see [Comparing agents](example/comparing-agents.md).
 
 `verify(...)` is also a report evaluator of pydantic-evals:
 `Dataset(..., report_evaluators=[verify("floods", contingency)])`. `Jargon` checks one answer at a
@@ -67,7 +62,7 @@ time and needs no reference answer: `Dataset(..., evaluators=[Jargon()])`, offli
 
 ## Four things to keep in mind
 
-1. **Pool ratios, don't average them.** POD, FAR, CSI, skill scores and FSS are computed over all
+1. **Pool ratios, don't average them.** POD, FAR, CSI and the Fractions Skill Score (FSS) are computed over all
    questions together, as `scores` does by default.
 2. **Always a reference.** A score means something next to another: a simple guess, the same
    language model without tools, or the previous version of the agent.

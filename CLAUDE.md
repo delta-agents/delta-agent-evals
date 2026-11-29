@@ -48,9 +48,9 @@ Run the lint and the tests before every commit. Commit with a DCO sign-off (`git
 
 | Path | Role |
 |---|---|
-| `src/delta_agent_evals/verify.py` | `answers` (a report as `(question, run, ...)` arrays), `verify`, `each`, `Verification` (with `.skill`, `.paired_bootstrap`, `.plot`) |
+| `src/delta_agent_evals/verify.py` | `answers` (a report as `(question, run, ...)` arrays), `verify`, `each`, `Verification` (with `.to_frame`, `.plot`) |
 | `src/delta_agent_evals/jargon.py` | `WATER_TERMS` and the `Jargon` evaluator: water terms most laypeople misread (Venhuizen et al. 2019) |
-| `src/delta_agent_evals/measures.py` | What `scores` lacks as one `metric(fcst, obs)`: `contingency` and `fss` with the skillful lead time |
+| `src/delta_agent_evals/measures.py` | `contingency`: the measures of one contingency table of `scores` as one `metric(fcst, obs)` |
 | `src/delta_agent_evals/answer_types.py` | Answers with dimensions: `Grid`, `Ensemble`, `Series` |
 | `src/delta_agent_evals/phrases.py` | `PHRASES`: how readers take 29 Dutch probability words (Willems, Albers & Smeets 2020) |
 | `src/delta_agent_evals/plot.py` | A `Verification` as an Observable Plot figure (optional `plot` extra) |
@@ -64,11 +64,11 @@ Run the lint and the tests before every commit. Commit with a DCO sign-off (`git
 - A case's `inputs` is always the question as text, as a user would ask it; `expected_output` is the
   reference answer. Test agents are small functions from that text to a known answer.
 - A measure is a function `metric(fcst, obs, **options)` returning a DataArray or Dataset, like every
-  metric in `scores`. Use the `scores` metric when it exists; write a function in `measures.py` only for
-  what it lacks. No evaluator class per measure.
+  metric in `scores`. All statistics come from `scores`: what it lacks, we do not compute; if we need it,
+  it belongs in `scores`, as a contribution there. No evaluator class per measure.
 - A check on the wording of one answer, such as `Jargon`, is a pydantic-evals `Evaluator`: it needs no
   reference answer, so it also runs as an online evaluation.
-- `scores` pools over all dimensions unless told otherwise, so ratios (POD, FAR, CSI, FSS, skill scores)
+- `scores` pools over all dimensions unless told otherwise, so ratios (POD, FAR, CSI, FSS)
   are pooled over all questions and runs, never averaged per question.
 - A missing or failed answer is NaN, which `scores` leaves out; `Verification.missing` counts them.
 - Repeated runs (`evaluate(repeat=N)`) are the `run` dimension, an ensemble for `scores`.

@@ -1,6 +1,5 @@
 """Run an example and show it on its page: its results as text, and the data of its figure for docs/js/figures.js."""
 
-import inspect
 import json
 import math
 import re
@@ -105,10 +104,8 @@ def maps() -> dict:
         "lead_time": obs["lead_time"].values,
         "reference": obs.isel(question=0).values,
         "answer": fcst.isel(question=0, run=0).values,
-        "windows": v["window_size"].values,
-        "fss": v["fss"].transpose("window_size", "lead_time").values,
-        "useful": v["fss_useful"].isel(window_size=0).values,
-        "skillful": v["skillful_lead_time"].values,
+        "windows": [w[0] for w in v["window_size"].values],
+        "fss": v["fss_2d"].transpose("window_size", "lead_time").values,
     }
 
 
@@ -130,17 +127,15 @@ def ensembles() -> dict:
     }
 
 
-def skill() -> dict:
-    m = run("skill_and_significance")
+def compare() -> dict:
+    m = run("comparing_agents")
     per_question = m["per_question"]["mae"]
     return {
         "places": list(m["TRUTH"]),
         "agent": per_question.sel(agent="agent").values,
         "reference": per_question.sel(agent="without_tools").values,
         "mae": m["errors"]["mae"].values,
-        "skill": float(m["skill"]["mae"].sel(agent="agent")),
-        "bootstrap": {k: float(v) for k, v in m["bootstrap"].data_vars.items()},
-        "n_boot": inspect.signature(Verification.paired_bootstrap).parameters["n_boot"].default,
+        "test": {k: float(v.squeeze()) for k, v in m["test"].data_vars.items()},
     }
 
 
@@ -185,7 +180,7 @@ FIGURES = {
     "contingency": yes_or_no,
     "fss": maps,
     "ensemble": ensembles,
-    "skill": skill,
+    "compare": compare,
     "words": words,
     "jargon": jargon,
 }

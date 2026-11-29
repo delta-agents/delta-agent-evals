@@ -17,7 +17,7 @@ nav = [
     { "Yes or no" = "example/yes-or-no.md" },
     { "Maps" = "example/maps.md" },
     { "Ensembles" = "example/ensembles.md" },
-    { "Skill and significance" = "example/skill-and-significance.md" },
+    { "Comparing agents" = "example/comparing-agents.md" },
     { "Probability words" = "example/probability-words.md" },
     { "Plain language" = "example/plain-language.md" },
   ] },
@@ -95,7 +95,7 @@ full_output = "llms-full.txt"
   { "example/yes-or-no.md" = "Yes or no, and a probability" },
   { "example/maps.md" = "A map per lead time" },
   { "example/ensembles.md" = "An ensemble" },
-  { "example/skill-and-significance.md" = "Two agents side by side" },
+  { "example/comparing-agents.md" = "Two agents side by side" },
   { "example/probability-words.md" = "Probability words, as readers take them" },
   { "example/plain-language.md" = "Water terms laypeople misread" },
 ]

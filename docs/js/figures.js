@@ -186,7 +186,7 @@
   }
 
   // Maps: a window moves over the reference and the answer, every hour, like a lens; it shows the
-  // fractions of wet pixels that the FSS compares, set against its useful level.
+  // fractions of wet pixels that the FSS compares.
   function fss(figure, d) {
     const ny = d.reference[0].length, nx = d.reference[0][0].length;
     let w = d.windows[d.windows.length - 1], geo = null;
@@ -206,15 +206,15 @@
       redraw();
       return Math.abs(target.c - pos.c) + Math.abs(target.r - pos.r) > 0.01;
     });
-    const { svg, redraw } = panel(figure, "The reference and the answer map every hour, a window over both, and the FSS against its useful level", (svg, W) => {
+    const { svg, redraw } = panel(figure, "The reference and the answer map every hour, a window over both, and the FSS of each hour", (svg, W) => {
       const left = 62, gap = 18, c = Math.max(7, Math.min(18, Math.floor((W - left - 2 * gap - Math.max(130, W * 0.24)) / (2 * nx))));
       const gx = [left, left + nx * c + gap], px = gx[1] + nx * c + gap, rowH = ny * c + 34, top = 22;
       const rowsY = d.lead_time.map((_, t) => top + t * rowH), h = (w - 1) / 2, X = linear(0, 1, px, W - 44), k = d.windows.indexOf(w);
       geo = { gx, c, rowsY };
       ["reference", "answer"].forEach((t, j) => label(svg, gx[j], top - 8, t, "mid", "fig-small"));
-      label(svg, px, top - 8, "FSS and its useful level", "mid", "fig-small");
+      label(svg, px, top - 8, "FSS", "mid", "fig-small");
       d.lead_time.forEach((lt, t) => {
-        const y = rowsY[t], yb = y + (ny * c) / 2, s = d.fss[k][t], useful = d.useful[t];
+        const y = rowsY[t], yb = y + (ny * c) / 2, s = d.fss[k][t];
         label(svg, 0, yb + 4, `${lt} min`);
         [d.reference[t], d.answer[t]].forEach((grid, j) => {
           grid.forEach((row, r) => row.forEach((wet, q) => box(svg, gx[j] + q * c, y + r * c, c, c, wet ? "water" : "plate", { stroke: C("lo"), "stroke-width": 0.5 })));
@@ -222,16 +222,13 @@
           label(svg, gx[j], y + ny * c + 15, `${j ? "f" : "o"} = ${Math.round(frac(grid, target) * w * w)}/${w * w} wet`, "mid", "fig-small");
         });
         line(svg, X(0), yb, X(1), yb, "lo", 6, { "stroke-linecap": "round" });
-        line(svg, X(0), yb, X(s), yb, s >= useful - 1e-9 ? "answer" : "mid", 6, { "stroke-linecap": "round" });
-        line(svg, X(useful), yb - 9, X(useful), yb + 9, "hi", 1.6);
+        line(svg, X(0), yb, X(s), yb, "answer", 6, { "stroke-linecap": "round" });
         label(svg, W, yb + 4, f(s), "hi", "fig-mono", "end");
-        label(svg, X(useful), yb + 22, `useful ${f(useful)}`, "mid", "fig-small", "middle");
       });
       return [top + d.lead_time.length * rowH,
         `Move over a map: the window shows the fraction of wet pixels in the reference (o) and the answer (f). ` +
-        `<b>FSS</b> = 1 − Σ(f − o)² / (Σf² + Σo²) over every window that fits in the map. ` +
-        `It is useful from 0.5 + f₀/2, with f₀ the wet fraction of the reference that hour. ` +
-        `With a window of ${w} pixel${w > 1 ? "s" : ""} (${w * 25} m) the map stays useful up to <b>${d.skillful[k]} min</b>: its skillful lead time.`];
+        `<b>FSS</b> = 1 − Σ(f − o)² / (Σf² + Σo²) over every window that fits in the map, here of ${w} pixel${w > 1 ? "s" : ""} (${w * 25} m): ` +
+        `1 is a perfect map; a wider window forgives a map that is a little off.`];
     });
     svg.addEventListener("pointermove", e => {
       if (!geo) return;
@@ -289,88 +286,47 @@
     });
   }
 
-  // Skill and significance: the error of the agent and of the reference per question, the skill
-  // score from their means, and a bootstrap of the paired differences that builds the interval.
-  function skill(figure, d) {
-    const diff = d.agent.map((a, i) => a - d.reference[i]), n = diff.length, DRAWS = 400;
-    // a small seeded random number generator (mulberry32), so that every visit looks the same
-    let state = 0, seed = 1, draws = [], shown = 0, began = 0;
-    const random = () => {
-      state = (state + 0x6d2b79f5) | 0;
-      let t = Math.imul(state ^ (state >>> 15), 1 | state);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-    // the first resamples one by one, slowly, with their questions highlighted; then the rest
-    // quickly: HOLD milliseconds each, then REST milliseconds for all the others
-    const SLOW = 5, HOLD = 700, REST = 1500, slow = () => shown > 0 && shown <= SLOW && shown < DRAWS;
-    const step = animation(() => {
-      const t = still.matches ? Infinity : performance.now() - began;
-      const next = t <= SLOW * HOLD ? Math.ceil(t / HOLD) : Math.min(DRAWS, Math.round(SLOW + ((t - SLOW * HOLD) / REST) * (DRAWS - SLOW)));
-      if (next !== shown) { shown = next; redraw(); }
-      return shown < DRAWS;
-    });
-    // all resamples are drawn at the start, so that the pile knows its height; they show one by one
-    const start = () => {
-      state = seed++;
-      draws = Array.from({ length: DRAWS }, () => {
-        const picks = Array.from({ length: n }, () => Math.floor(random() * n));
-        return { picks, mean: sum(picks.map(i => diff[i])) / n };
-      });
-      shown = 0;
-      began = performance.now();
-      step();
-    };
-    const { redraw } = panel(figure, "The errors of the agent and the reference per question, the skill score, and the bootstrap of the differences", (svg, W) => {
+  // Comparing agents: the mean error of each agent, the errors per question side by side, and the
+  // Diebold-Mariano test of scores on the differences: their mean and its 95% interval.
+  function compare(figure, d) {
+    const diff = d.agent.map((a, i) => a - d.reference[i]), n = diff.length, t = d.test;
+    panel(figure, "The errors of the agent and of the reference per question, and the Diebold-Mariano test of the differences", (svg, W) => {
       const L = Math.min(130, W * 0.3), R = W - 80, Xm = linear(0, Math.max(...d.mae), L, R);
-      ["agent", "without tools"].forEach((t, j) => {
+      ["agent", "without tools"].forEach((name, j) => {
         const y = 24 + j * 22;
-        label(svg, 0, y + 4, t);
+        label(svg, 0, y + 4, name);
         box(svg, L, y - 6, Xm(d.mae[j]) - L, 12, j ? "lo" : "answer", { rx: 2 });
         label(svg, W, y + 4, `MAE ${f(d.mae[j], 3)}`, "hi", "fig-mono", "end");
       });
-      // the errors per question, paired; the questions of the last resample are highlighted
+      // the errors per question, paired
       const y0 = 88, rowH = 28, X = linear(0, Math.max(...d.reference, ...d.agent), L, R);
-      const times = (slow() ? draws[shown - 1].picks : []).reduce((c, i) => ((c[i] = (c[i] || 0) + 1), c), {});
       bold(svg, 0, y0 - 10, "Error per question");
-      label(svg, W, y0 - 10, "d = agent − without tools", "mid", "fig-small", "end");
+      label(svg, W, y0 - 10, "d = agent \u2212 without tools", "mid", "fig-small", "end");
       d.places.forEach((p, i) => {
         const y = y0 + 10 + i * rowH;
-        if (times[i]) box(svg, 0, y - rowH / 2 + 2, W, rowH - 4, "accent", { rx: 3 });
-        label(svg, 0, y + 4, times[i] > 1 ? `${p} ×${times[i]}` : p);
+        label(svg, 0, y + 4, p);
         line(svg, X(d.agent[i]), y, X(d.reference[i]), y, "lo", 2);
         dot(svg, X(d.reference[i]), y, 5, "plate", "mid");
         dot(svg, X(d.agent[i]), y, 5, "answer");
         label(svg, W, y + 4, f(diff[i]), "hi", "fig-mono", "end");
       });
-      // the mean d of every resample as a pile of dots, at most as high as the pile of all draws
-      const by = y0 + 36 + n * rowH, lo = Math.min(...diff) - 0.2, hi = Math.max(0, ...diff) + 0.2, Xd = linear(lo, hi, L, R);
-      const binW = 7, room = 84, base = by + 24 + room, bin = v => Math.round((Xd(v) - L) / binW), count = {}, pile = {};
-      draws.forEach(({ mean }) => (count[bin(mean)] = (count[bin(mean)] || 0) + 1));
-      const rise = Math.min(5.6, room / Math.max(1, ...Object.values(count))), r = Math.min(2.6, rise / 2);
-      bold(svg, 0, by, "Mean d of each resample");
-      label(svg, 0, by + 16, `${shown} of ${DRAWS} drawn`, "mid", "fig-small");
-      draws.slice(0, shown).forEach(({ mean }) => {
-        const b = bin(mean), k = (pile[b] = (pile[b] || 0) + 1) - 1;
-        el("circle", { cx: L + b * binW, cy: base - r - k * rise, r, fill: C("answer"), opacity: 0.8 }, svg);
-      });
-      line(svg, L, base, R, base, "mid");
-      line(svg, Xd(0), by - 6, Xd(0), base + 6, "hi", 1, { "stroke-dasharray": "3 3" });
+      // the differences on one axis, with their mean and its 95% interval
+      const by = y0 + 40 + n * rowH, lo = Math.min(...diff, t.ci_lower) - 0.2, hi = Math.max(0, ...diff, t.ci_upper) + 0.2;
+      const Xd = linear(lo, hi, L, R), axis = by + 40;
+      bold(svg, 0, by, "Diebold-Mariano test");
+      line(svg, L, axis, R, axis, "mid");
+      line(svg, Xd(0), by - 6, Xd(0), axis + 30, "hi", 1, { "stroke-dasharray": "3 3" });
       label(svg, Xd(0) + 4, by + 2, "no difference", "mid", "fig-small");
-      for (let t = Math.ceil(lo * 2) / 2; t <= hi; t += 0.5) label(svg, Xd(t), base + 16, f(t, 1), "mid", "fig-small", "middle");
-      const ci = d.bootstrap, yc = base + 30;
-      if (shown >= DRAWS) {
-        el("path", { d: `M${Xd(ci.ci_lower)},${yc - 5} V${yc} H${Xd(ci.ci_upper)} V${yc - 5}`, fill: "none", stroke: C("hi"), "stroke-width": 1.4 }, svg);
-        label(svg, (Xd(ci.ci_lower) + Xd(ci.ci_upper)) / 2, yc + 15, `95% interval ${f(ci.ci_lower)} to ${f(ci.ci_upper)}`, "hi", "fig-small", "middle");
-      }
-      return [yc + 22,
-        `<b>Skill</b> = 1 − MAE / MAE without tools = 1 − ${f(d.mae[0], 3)} / ${f(d.mae[1], 3)} = <b>${f(d.skill)}</b>: 1 is perfect, 0 no better. ` +
-        `Is that more than luck with ${n} questions? The <b>paired bootstrap</b> draws ${n} questions with replacement (the first ones highlighted), again and again, and takes the mean d of each. ` +
-        `In ${f(100 * ci.a_better, 0)}% of ${d.n_boot.toLocaleString("en")} resamples the agent is better (d &lt; 0); here ${DRAWS} of them are drawn.`];
+      diff.forEach(v => dot(svg, Xd(v), axis - 10, 4, "plate", "answer"));
+      el("path", { d: `M${Xd(t.ci_lower)},${axis + 14} V${axis + 20} H${Xd(t.ci_upper)} V${axis + 14}`, fill: "none", stroke: C("hi"), "stroke-width": 1.4 }, svg);
+      dot(svg, Xd(t.mean), axis + 20, 4.5, "answer");
+      label(svg, (Xd(t.ci_lower) + Xd(t.ci_upper)) / 2, axis + 36, `mean ${f(t.mean)}, 95% interval ${f(t.ci_lower)} to ${f(t.ci_upper)}`, "hi", "fig-small", "middle");
+      return [axis + 44,
+        `The dots on the axis are the ${n} differences in error per question, the bracket the 95% interval of their mean. ` +
+        `The <b>Diebold-Mariano test</b> of <code>scores</code> takes them as a series: with ${n} questions its interval ` +
+        `${t.ci_lower < 0 && t.ci_upper > 0 ? "still holds 0, so the agent is better here, but not yet surely so" : "leaves out 0"}. ` +
+        `More questions narrow it.`];
     });
-    const again = tag("div", { class: "fig-controls" }, figure);
-    tag("button", { type: "button", class: "fig-button" }, again, "resample again").addEventListener("click", start);
-    new IntersectionObserver((entries, o) => { if (entries[0].isIntersecting) { o.disconnect(); start(); } }).observe(figure);
   }
 
   // Probability words: each word as cautious, average and bold readers take it; the reader picks
@@ -456,7 +412,7 @@
       "The agent answers every question; pydantic-evals runs it, once or several times (<code>repeat</code>). One answer is missing.",
       "<code>verify</code> takes one field of every answer and reference answer, here the number itself, as two xarray arrays along <code>question</code> (and <code>run</code>). The missing answer is NaN (not a number).",
       "Any metric of <code>scores</code> compares the two arrays, here <code>mae</code> and <code>rmse</code>; NaN is left out, and ratios are pooled over all questions.",
-      "The measures as an xarray Dataset, with <code>.missing</code>, <code>.to_frame()</code>, <code>.skill()</code> and <code>.plot()</code>.",
+      "The measures as an xarray Dataset, with <code>.missing</code>, <code>.to_frame()</code> and <code>.plot()</code>.",
     ];
     const P = (u, v, z) => [CX + (u - v) * 0.866 * S, TOP + (u + v) * 0.5 * S - z];
     const pts = (ring, z) => ring.map(([u, v]) => P(u, v, z).map(n => n.toFixed(1)).join(",")).join(" ");
@@ -532,7 +488,7 @@
     draw();
   }
 
-  const KINDS = { errors, contingency, fss, ensemble, skill, words, jargon, steps };
+  const KINDS = { errors, contingency, fss, ensemble, compare, words, jargon, steps };
 
   function mount(figure) {
     if (figure.dataset.mounted) return;
