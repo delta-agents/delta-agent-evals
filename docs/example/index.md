@@ -23,6 +23,6 @@ site was built.
 | [Yes or no](yes-or-no.md) | Yes or no, and a probability | Will it flood? |
 | [Maps](maps.md) | A map per lead time | Where is the water, every hour? |
 | [Ensembles](ensembles.md) | An ensemble | What will the water level be? |
-| [Skill and significance](skill-and-significance.md) | Two agents | Better than without tools? |
+| [Comparing agents](comparing-agents.md) | Two agents | Better than without tools? |
 | [Probability words](probability-words.md) | A word such as "likely" | How likely is it to flood? |
 | [Plain language](plain-language.md) | Text | Do people understand the answer? |

@@ -89,34 +89,6 @@ class Verification:
         """A tidy table: one row per measure and coordinate."""
         return pd.concat([_frame(self.data[m], str(m)) for m in self.data], ignore_index=True)
 
-    def skill(self, reference: str, dim: str = "agent") -> Verification:
-        """1 - score / score of the reference, for errors (lower = better): 1 is perfect, 0 no better."""
-        return Verification(1 - self.data / self.data.sel({dim: reference}, drop=True), self.missing)
-
-    def paired_bootstrap(
-        self, a: str, b: str, *, measure: str | None = None, n_boot: int = 10_000, seed: int = 0
-    ) -> xr.Dataset:
-        """Is agent `a` really better than `b`? A bootstrap over questions of d = score_a - score_b.
-
-        Needs a score per question: `verify(..., preserve_dims=["question"]).on(a=..., b=...)`, with any
-        other coordinate selected first. Only for scores that add up over questions (MAE, MSE, Brier,
-        CRPS): a mean of per-question ratios (POD, CSI, FSS) or RMSEs is not the pooled score.
-        `a_better` is the fraction of bootstrap means with d < 0, for errors (lower = better).
-        """
-        da = self.data[measure or next(iter(self.data))]
-        if set(da.dims) != {"agent", "question"}:
-            raise ValueError(
-                f"Needs one score per agent and per question, not {da.dims}: "
-                "verify(..., preserve_dims=['question']).on(a=..., b=...), other coordinates selected"
-            )
-        d = (da.sel(agent=a) - da.sel(agent=b)).dropna("question").values
-        if not len(d):
-            raise ValueError(f"No question with a score for both {a!r} and {b!r}")
-        means = d[np.random.default_rng(seed).integers(0, len(d), (n_boot, len(d)))].mean(axis=1)
-        lower, upper = np.quantile(means, [0.025, 0.975])
-        stats = {"n": len(d), "mean_d": d.mean(), "ci_lower": lower, "ci_upper": upper}
-        return xr.Dataset(stats | {"a_better": (means < 0).mean(), "b_better": (means > 0).mean()})
-
     def plot(self, x: str | None = None, **options: Any) -> Any:
         """An Observable Plot figure (needs the `plot` extra); see `delta_agent_evals.plot.plot`."""
         from .plot import plot
@@ -169,7 +141,7 @@ class Verify(ReportEvaluator):
         fixed = {k: v for k, v in self.options.items() if k not in swept}
         results = [
             xr.merge([_dataset(m(fcst, obs, **fixed, **dict(zip(swept, combo))), m) for m in self.metrics]).expand_dims(
-                {k: [v] for k, v in zip(swept, combo)}
+                {k: _coordinate(v) for k, v in zip(swept, combo)}
             )
             for combo in itertools.product(*swept.values())
         ]
@@ -177,6 +149,11 @@ class Verify(ReportEvaluator):
 
     def evaluate(self, ctx: ReportEvaluatorContext) -> ReportAnalysis:
         return self.on(ctx.report).to_analysis(f"{_name(self.field)}: {', '.join(map(_name, self.metrics))}")
+
+
+def _coordinate(value: Any) -> Any:
+    """One value of a sweep as a coordinate; a tuple, such as a window of (3, 3), stays one value."""
+    return pd.Index([value], dtype=object, tupleize_cols=False) if isinstance(value, tuple) else [value]
 
 
 def _name(f: Any) -> str:

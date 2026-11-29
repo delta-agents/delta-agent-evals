@@ -59,20 +59,24 @@ hits = verify(None, percent_within_x, threshold=each(0.1, 0.25, 0.5)).on(report)
 </picture>
 
 Answers can carry their own dimensions. Pass a map per lead time as a `Grid` to get the Fractions
-Skill Score from `scores` at each lead time, its useful threshold, and skillful lead time. Widening
-the window lets a slightly offset map remain useful for longer:
+Skill Score of `scores` at each lead time. Widening the window forgives a slightly offset map:
 
 ```python
-from delta_agent_evals import each, fss, verify
+from scores.spatial import fss_2d
+
+from delta_agent_evals import each, verify
 
 # maps: questions answered with a map per hour, as in examples/spatial_fss.py
-skill = verify(None, fss, event_threshold=0.5, window_size=each(1, 3)).on(maps)
-skill["skillful_lead_time"]  # 120 min per 25 m pixel, 180 min over 75 m
+fss = verify(
+    None, fss_2d, event_threshold=0.5, window_size=each((1, 1), (3, 3)),
+    spatial_dims=("y", "x"), preserve_dims=["lead_time"],
+).on(maps)
+fss["fss_2d"]  # per hour: 1.00, 0.75, 0.67 per 25 m pixel; 1.00, 0.92, 0.83 over 75 m
 ```
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/maps-dark.svg">
-  <img alt="The reference and the answer map every hour, a window over both, and the Fractions Skill Score against its useful level" src="images/maps-light.svg">
+  <img alt="The reference and the answer map every hour, a window over both, and the Fractions Skill Score of each hour" src="images/maps-light.svg">
 </picture>
 
 ## Features
@@ -83,7 +87,7 @@ skill["skillful_lead_time"]  # 120 min per 25 m pixel, 180 min over 75 m
 - Pool ratios over all questions rather than averaging per question; omit missing answers and count
   them per agent.
 - Use repeated runs as an ensemble; sweep options with `each(...)`.
-- Compare agents side by side using a reference skill score and paired bootstrap.
+- Compare agents side by side, with the Diebold-Mariano test of `scores`.
 - Check reader interpretation: probability words like "likely" per reader (`PHRASES`) and water
   terms most laypeople misread (`Jargon`), also on live traffic.
 - Get one `Verification`: an xarray Dataset, tidy table, and [Observable
@@ -96,7 +100,7 @@ skill["skillful_lead_time"]  # 120 min per 25 m pixel, 180 min over 75 m
 | [Yes or no](https://delta-agents.github.io/delta-agent-evals/example/yes-or-no/) | [yes_or_no.py](examples/yes_or_no.py) | Will it flood? |
 | [Maps](https://delta-agents.github.io/delta-agent-evals/example/maps/) | [spatial_fss.py](examples/spatial_fss.py) | Where is the water, every hour? |
 | [Ensembles](https://delta-agents.github.io/delta-agent-evals/example/ensembles/) | [ensembles.py](examples/ensembles.py) | What will the water level be? |
-| [Skill and significance](https://delta-agents.github.io/delta-agent-evals/example/skill-and-significance/) | [skill_and_significance.py](examples/skill_and_significance.py) | Better than without tools? |
+| [Comparing agents](https://delta-agents.github.io/delta-agent-evals/example/comparing-agents/) | [comparing_agents.py](examples/comparing_agents.py) | Better than without tools? |
 | [Probability words](https://delta-agents.github.io/delta-agent-evals/example/probability-words/) | [probability_words.py](examples/probability_words.py) | How likely is it to flood? |
 | [Plain language](https://delta-agents.github.io/delta-agent-evals/example/plain-language/) | [plain_language.py](examples/plain_language.py) | Do people understand the answer? |
 
@@ -131,8 +135,7 @@ delta-agent-evals relies on [scores](https://github.com/nci/scores) (Leeuwenburg
 <https://doi.org/10.21105/joss.06889>) for all metrics and
 [pydantic-evals](https://ai.pydantic.dev/evals/) to run questions. Reader-interpretation checks draw
 on Willems, Albers & Smeets (2020, <https://doi.org/10.22323/2.19020203>) and Venhuizen et al.
-(2019, <https://doi.org/10.5194/hess-23-393-2019>); the useful threshold for the Fractions Skill
-Score follows Roberts & Lean (2008, <https://doi.org/10.1175/2007MWR2123.1>).
+(2019, <https://doi.org/10.5194/hess-23-393-2019>).
 
 ## Licence
 

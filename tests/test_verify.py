@@ -3,14 +3,13 @@
 import itertools
 from collections import defaultdict
 
-import numpy as np
 import pytest
 from pydantic import BaseModel
 from pydantic_evals import Case, Dataset
 from scores.continuous import mae
 from scores.probability import crps_for_ensemble
 
-from delta_agent_evals import Grid, answers, each, fss, verify
+from delta_agent_evals import answers, each, verify
 
 QUESTIONS = {
     f"How deep is the water at {place} if dike ring 52 breaches?": depth
@@ -98,43 +97,6 @@ def test_sweeps_and_agents_become_coordinates():
     assert v["shifted_mae"].sel(agent="a").values.tolist() == pytest.approx([0.0, 0.2])
     assert v["offset"].values.tolist() == [-0.2, 0.0]
     assert list(v.to_frame().columns) == ["agent", "offset", "measure", "value"]
-    with pytest.raises(ValueError, match="per question"):
-        verify(None, mae).on(**runs).paired_bootstrap("a", "b")
-    # a swept option is one more dimension: select it before the bootstrap
-    swept = verify(None, shifted_mae, offset=each(0.0, -0.2), preserve_dims=["question"]).on(**runs)
-    with pytest.raises(ValueError, match="offset"):
-        swept.paired_bootstrap("a", "b")
-
-
-def test_fss_worked_out_by_hand():
-    # a 1 x 4 polder, wet (1 m) in its west half; the map is right after 10 minutes and mirrored after 20
-    wet_west = np.array([[[1.0, 1.0, 0.0, 0.0]]] * 2)
-    answer = Grid(lead_time=[10, 20], data=np.array([[[1.0, 1.0, 0.0, 0.0]], [[0.0, 0.0, 1.0, 1.0]]]))
-    ds = Dataset(
-        name="wet",
-        cases=[
-            Case(
-                inputs="Where is the polder wet in 10 and 20 minutes?",
-                expected_output=Grid(lead_time=[10, 20], data=wet_west),
-            )
-        ],
-    )
-
-    async def agent(question: str) -> Grid:
-        return answer
-
-    v = verify(None, fss, event_threshold=0.5, window_size=1).on(ds.evaluate_sync(agent, progress=False))
-    # per pixel FSS = 1 - sum (f - o)^2 / (sum f^2 + sum o^2): 1 - 0/4 = 1 after 10 min, 1 - 4/4 = 0 after 20
-    assert v["fss"].values.tolist() == [1.0, 0.0]
-    # f0 = 2 of 4 pixels wet at both lead times: useful = 0.5 + 0.5 / 2 = 0.75, met after 10 min and not after 20
-    assert v["fss_useful"].values.tolist() == [0.75, 0.75] and float(v["skillful_lead_time"]) == 10
-
-    async def silent(question: str) -> Grid:
-        raise RuntimeError("the flood model did not answer")
-
-    # without any answer there is no skillful lead time, not one of 0
-    v = verify(None, fss, event_threshold=0.5, window_size=1).on(ds.evaluate_sync(silent, progress=False))
-    assert v.missing == 1 and np.isnan(float(v["skillful_lead_time"]))
 
 
 def test_a_typo_in_the_field_raises():
@@ -164,19 +126,18 @@ def test_plot_lines_per_lead_time(tmp_path):
     spatial_fss.maps.plot(format="html", path=str(path), title="FSS of the breach map")
     svg = path.read_text()
     # one colour per window: both window sizes in the legend
-    assert "FSS of the breach map" in svg and all(f">{w}<" in svg for w in (1, 3))
+    assert "FSS of the breach map" in svg and all(f">{w}<" in svg for w in ("(1, 1)", "(3, 3)"))
 
 
-def test_figure_spec_has_tips_and_room_for_the_facets():
+def test_figure_spec_has_tips():
     import spatial_fss
 
     from delta_agent_evals.plot import figure_spec
 
     df, marks, figure = figure_spec(spatial_fss.maps)
-    # fss and fss_useful have a lead time, skillful_lead_time not: 2 measures x 2 windows x 3 hours
-    assert len(df) == 12 and [name for name, _, _ in marks] == ["lineY", "dot"]
-    # a facet per measure, labelled on the right: 20 + 7 pixels x len("fss_useful") = 90
-    assert marks[1][2]["tip"] and marks[1][2]["fy"] == "measure" and figure["marginRight"] == 90
+    # one measure, fss_2d, for 2 windows x 3 hours: lines and dots coloured per window, without facets
+    assert len(df) == 6 and [name for name, _, _ in marks] == ["lineY", "dot"]
+    assert marks[1][2]["tip"] and marks[1][2]["stroke"] == "window_size" and "marginRight" not in figure
 
 
 def test_water_terms_where_they_are():
