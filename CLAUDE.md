@@ -13,6 +13,7 @@ uv run ruff check src tests examples  # lint (CI)
 uv run ruff format src tests examples # format
 uv run pytest -q                      # tests, including every example (CI)
 uv run --group docs zensical serve     # the documentation site (CI builds it strictly)
+uv run --group notebooks --all-extras jupyter lab --notebook-dir=notebooks  # the notebooks; OPENROUTER_API_KEY in env/.env
 ```
 
 Run the lint and the tests before every commit. Commit with a DCO sign-off (`git commit -s`).
@@ -56,6 +57,7 @@ Run the lint and the tests before every commit. Commit with a DCO sign-off (`git
 | `examples/` | One kind of measure per file, with a use case from flood management; `tests/test_examples.py` checks their numbers |
 | `docs/`, `zensical.toml` | The documentation site: each example runs while it is built (`docs/show.py`), and `docs/js/figures.js` shows how its measure comes about; the README stays short and links to it |
 | `images/` | Two figures of the site for the README, as light and dark SVG |
+| `notebooks/` | Evals of real agents through OpenRouter, such as with and without the overstroomik.nl tool (`overstroomik.py`); not run in CI |
 
 ## Conventions
 
