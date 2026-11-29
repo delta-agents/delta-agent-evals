@@ -1,7 +1,7 @@
 # How it works
 
-pydantic-evals runs the questions; `verify` turns the answers into arrays; a metric of `scores` does
-the rest.
+pydantic-evals runs the questions; `verify` turns the answers into arrays; a metric of `scores` scores
+them. For the words of forecast verification behind each score, see [In verification terms](verification-terms.md).
 
 ```python
 verify(field, *metrics, reference=None, **options).on(report)
@@ -25,8 +25,8 @@ yes or no. A yes or no counts as 1 or 0. Anything with `to_xarray()` brings its 
 | `Series(lead_time, values)` | `lead_time` | A value per lead time, such as an observed water level |
 
 The answers become an array with a `question` and a `run` dimension. Repeated runs
-(`evaluate(repeat=5)`) are the `run` dimension: an ensemble for `scores`. A missing or failed answer
-is NaN (not a number), which `scores` leaves out; `.missing` counts these runs per agent.
+(`evaluate(repeat=5)`) show how consistent an agent is. A missing or failed answer is NaN (not a
+number), which `scores` leaves out; `.missing` counts these runs per agent.
 
 ## Metrics
 
@@ -62,11 +62,12 @@ time and needs no reference answer: `Dataset(..., evaluators=[Jargon()])`, offli
 
 ## Four things to keep in mind
 
-1. **Pool ratios, don't average them.** POD, FAR, CSI and the Fractions Skill Score (FSS) are computed over all
-   questions together, as `scores` does by default.
-2. **Always a reference.** A score means something next to another: a simple guess, the same
+1. **Count over all questions.** A pass rate is the passing answers over all questions together, not
+   an average of rates per question, as `scores` does by default.
+2. **Compare with a baseline.** A score means something next to another: a simple guess, the same
    language model without tools, or the previous version of the agent.
-3. **Ask for a number.** "Likely" is anywhere from 57% to 91% to the people who read it:
-   see [probability words](probability-phrases.md).
-4. **Mind the jargon.** Only 13% of laypeople read "river basin" as a hydrologist does:
-   see [water terms](water-terms.md).
+3. **A failed run is a result.** `scores` leaves a missing answer out, so an agent that skips the hard
+   questions looks better; report `.missing` next to every score, or count a failed run as a fail.
+4. **Check how the answer reads.** "Likely" is anywhere from 57% to 91% to the people who read it
+   ([probability words](probability-phrases.md)), and only 13% of laypeople read "river basin" as a
+   hydrologist does ([water terms](water-terms.md)).
