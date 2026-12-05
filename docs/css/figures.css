@@ -10,6 +10,7 @@
   --fig-good: #15803d;
   --fig-bad: #b91c1c;
   display: block;
+  width: 100%;
   max-width: 720px;
   margin: 1.5rem 0 2rem;
   text-align: left;
