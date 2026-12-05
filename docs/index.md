@@ -16,8 +16,8 @@ print(figure("quadrants"))
 ## Getting started
 
 - [Installation](installation.md)
-- [Computed against a reference](reference/computed/index.md)
-- [Computed against requirements](requirements/computed/index.md)
+- Against a reference: [computed](reference/computed/index.md) or [judged](reference/judged/index.md)
+- Against requirements: [computed](requirements/computed/index.md) or [judged](requirements/judged/index.md)
 
 ## User guide
 
