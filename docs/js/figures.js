@@ -457,7 +457,7 @@
         content[i](el("g", { transform: `matrix(${0.866 * S},${0.5 * S},${-0.866 * S},${0.5 * S},${CX},${TOP - z})` }, g));
         const [lx, ly] = P(U, 0, z);
         el("text", { x: lx + 14, y: ly - 2, fill: C(on ? "hi" : "mid") }, g, name);
-        el("text", { x: lx + 14, y: ly + 13, fill: C("mid"), class: "fig-small fig-mono" }, g, notes[i]);
+        el("text", { x: lx + 14, y: ly + 13, fill: C("mid"), class: "fig-small" }, g, notes[i]);
         g.addEventListener("pointerenter", () => choose(i));
       });
       // the threads over all plates, with a dot where they start and land
