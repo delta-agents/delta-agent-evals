@@ -402,90 +402,56 @@
     show();
   }
 
-  // The steps of verify as a stack of plates, from the questions at the bottom to one
-  // Verification on top. The pointer or the arrow keys pick a plate; the plates above it lift and fade.
+  // The steps of verify as a pipeline: a column per step and a row per question, all in view.
+  // pydantic-evals runs the questions and the agent, verify does the rest; a row lights up on hover.
   function steps(figure, d) {
-    const S = 17, GAP = 34, CX = 150, TOP = 120, W = 600;
-    const names = ["questions", "answers", "arrays", "metric", "Verification"], top = names.length - 1;
-    const texts = [
-      "A pydantic-evals <code>Dataset</code>: each case is a question as text, with its reference answer.",
-      "The agent answers every question; pydantic-evals runs it, once or several times (<code>repeat</code>). One answer is missing.",
-      "<code>verify</code> takes one field of every answer and reference answer, here the number itself, as two xarray arrays along <code>question</code> (and <code>run</code>). The missing answer is NaN (not a number).",
-      "Any metric of <code>scores</code> compares the two arrays, here <code>mae</code> and <code>rmse</code>; NaN is left out, and ratios are pooled over all questions.",
-      "The measures as an xarray Dataset, with <code>.missing</code>, <code>.to_frame()</code> and <code>.plot()</code>.",
-    ];
-    const P = (u, v, z) => [CX + (u - v) * 0.866 * S, TOP + (u + v) * 0.5 * S - z];
-    const pts = (ring, z) => ring.map(([u, v]) => P(u, v, z).map(n => n.toFixed(1)).join(",")).join(" ");
-    const plate = [[-1.5, -1.5], [16.5, -1.5], [16.5, 6.5], [-1.5, 6.5]], y0 = P(-1.5, -1.5, top * GAP)[1] - 62;
-    let pick = top, ghost = names.map(() => 0);
-    const svg = el("svg", { role: "img", tabindex: "0", "aria-label": "verify as a stack of steps: the questions, the answers, the arrays, the metric and one Verification", viewBox: `0 ${y0} ${W} ${P(16.5, 6.5, 0)[1] + 20 - y0}` }, figure);
-    svg.style.maxWidth = `${W}px`;
+    const intro = "Follow a question from left to right: pydantic-evals asks it and runs the agent; <code>verify</code> " +
+      "turns the answers into arrays, a metric of <code>scores</code> compares them, and one <code>Verification</code> holds the measures.";
+    const wrap = tag("div", { class: "fig-scroll" }, figure);
+    const grid = tag("div", { class: "fig-steps" }, wrap);
     const caption = tag("figcaption", { "aria-live": "polite" }, figure);
-
-    // what a plate shows, at u along it (0 to 15) and v across it (0 to 5): shapes on the plate
-    // in g, and upright text along the plate in layer
-    function content(step, g, layer, z) {
-      const row = i => 0.55 + i * 1.3;
-      const T = (u, v, s, fill = "hi", size = 11, more = {}) => {
-        const [x, y] = P(u, v, z);
-        el("text", { x, y, "font-size": size, fill: C(fill), transform: `rotate(30 ${x.toFixed(1)} ${y.toFixed(1)})`, ...more }, layer, s);
-      };
-      const end = { "text-anchor": "end" }, mid = { "text-anchor": "middle" };
-      d.places.forEach((p, i) => {
-        const a = d.answer[i], e = a == null ? null : Math.abs(a - d.reference[i]);
-        if (step === 0) { T(0, row(i), `How deep at the ${p}?`); T(15, row(i), `${f(d.reference[i], 1)} m`, "mid", 11, end); }
-        if (step === 1) { T(0, row(i), p, "mid"); T(15, row(i), a == null ? "no answer" : `${f(a)} m`, a == null ? "mid" : "answer", 11, end); }
-        if (step === 2 || step === 3) T(0, row(i), p, "mid", 10);
-        if (step === 2) [[a, 6, "answer"], [d.reference[i], 10.6, "hi"]].forEach(([v, u, ink]) => {
-          el("rect", { x: u, y: row(i) - 0.85, width: 3.2, height: 1.1, rx: 0.15, fill: C("plate"), stroke: C(ink), "stroke-width": 0.06, "stroke-dasharray": v == null ? "0.2 0.15" : null }, g);
-          T(u + 1.6, row(i) - 0.05, v == null ? "NaN" : f(v), v == null ? "mid" : ink, 10, mid);
-        });
-        if (step === 3 && e == null) T(6, row(i), "NaN, left out", "mid", 10);
-        if (step === 3 && e != null) {
-          el("rect", { x: 6, y: row(i) - 0.6, width: Math.max(0.08, e * 25), height: 0.7, fill: C("answer") }, g);
-          T(6.4 + e * 25, row(i), f(e), "hi", 10);
-        }
+    const cell = (cls, text, more = {}) => tag("div", { class: cls, ...more }, grid, text);
+    cell("fig-by", "pydantic-evals", { style: "grid-column: 1 / 3" });
+    cell("fig-by fig-mono", "verify(None, mae, rmse).on(report)", { style: "grid-column: 3 / 6" });
+    [["questions", "a Dataset"], ["answers", "the agent, per run"], ["arrays", "fcst and obs"], ["metric", "of scores"], ["Verification", "the result"]]
+      .forEach(([name, what]) => tag("b", {}, cell("fig-step", null), name).after(` ${what}`));
+    const max = Math.max(...d.answer.map((a, i) => (a == null ? 0 : Math.abs(a - d.reference[i]))));
+    const rows = d.places.map((place, i) => {
+      const a = d.answer[i], ref = d.reference[i], e = a == null ? null : Math.abs(a - ref), row = `grid-row: ${i + 3}`;
+      const cells = [
+        cell("fig-in", `How deep at the ${place}? `, { style: row }),
+        cell("fig-in", null, { style: row }),
+        cell("fig-in fig-pair", null, { style: row }),
+        cell("fig-in", null, { style: row }),
+      ];
+      tag("span", { class: "fig-ref" }, cells[0], `${f(ref)} m`);
+      tag("span", { class: a == null ? "fig-none" : "fig-ans" }, cells[1], a == null ? "no answer" : `${f(a)} m`);
+      [[a, "fig-ans"], [ref, "fig-ref"]].forEach(([v, cls]) => tag("span", { class: v == null ? "fig-nan" : cls }, cells[2], v == null ? "NaN" : f(v)));
+      if (e == null) tag("span", { class: "fig-none" }, cells[3], "left out");
+      else {
+        tag("i", { class: "fig-bar", style: `width: ${(e / max) * 60}%` }, cells[3]);
+        tag("span", {}, cells[3], f(e));
+      }
+      const text = a == null
+        ? `<b>The ${place}</b>: no answer. It is NaN in the arrays, left out of every measure, and counted in <code>missing</code>.`
+        : `<b>The ${place}</b>: the reference ${f(ref)} m, the answer ${f(a)} m, an error of ${f(e)} m, one of the errors in MAE and RMSE.`;
+      cells.forEach(c => {
+        c.addEventListener("pointerenter", () => show(i, text));
+        c.addEventListener("pointerleave", () => show(null));
       });
-      if (step === 2) { T(7.6, -0.45, "fcst", "mid", 10, mid); T(12.2, -0.45, "obs", "mid", 10, mid); }
-      if (step === 3) T(0, -0.45, "|fcst − obs|", "mid", 10);
-      if (step === 4) [["mae", f(d.mae, 3)], ["rmse", f(d.rmse, 3)], ["missing", String(d.missing)]].forEach(([k, v], i) => {
-        T(2, 1 + i * 1.6, k, "mid", 13);
-        T(8, 1 + i * 1.6, v, "hi", 13, { "font-weight": 600 });
-      });
-    }
-
-    function draw() {
-      svg.replaceChildren();
-      names.forEach((name, i) => {
-        const z = i * GAP + ghost[i] * 20, on = i === pick;
-        const g = el("g", { opacity: (1 - 0.8 * ghost[i]).toFixed(2) }, svg);
-        const fill = ghost[i] > 0.5 ? "none" : C(i === top ? "accent" : "plate");
-        el("polygon", { points: pts(plate, z - 4), fill, stroke: C("lo"), "stroke-width": 0.9 }, g);
-        el("polygon", { points: pts(plate, z), fill, stroke: C(on ? "mid" : "lo"), "stroke-width": 0.9 }, g);
-        if (on) content(i, el("g", { transform: `matrix(${0.866 * S},${0.5 * S},${-0.866 * S},${0.5 * S},${CX},${TOP - z})` }, g), g, z);
-        const [lx, ly] = P(16.5, -1.5, z);
-        el("text", { x: lx + 14, y: ly + 4, fill: C(on ? "hi" : "mid"), "font-weight": on ? 600 : null }, g, name);
-      });
-      // the call: from the questions up to one Verification
-      const [x0, yb] = P(-1.5, 6.5, 0), a = x0 - 22, ya = y0 + 40;
-      el("path", { d: `M${a},${yb} V${ya} M${a - 3},${ya + 6} L${a},${ya} L${a + 3},${ya + 6}`, fill: "none", stroke: C("mid"), "stroke-width": 0.9 }, svg);
-      label(svg, a - 6, ya - 8, "verify(None, mae, rmse).on(report)", "hi", "fig-mono");
-      caption.innerHTML = `<b>${names[pick]}</b>: ${texts[pick]}`;
-    }
-    const lift = animation(() => {
-      ghost = ghost.map((g, i) => g + ((i > pick ? 1 : 0) - g) * 0.2);
-      draw();
-      return ghost.some((g, i) => Math.abs((i > pick ? 1 : 0) - g) > 0.01);
+      return cells;
     });
-    const choose = next => { next = Math.min(top, Math.max(0, next)); if (next !== pick) { pick = next; lift(); } };
-    const corner = P(16.5, -1.5, 0)[1];
-    svg.addEventListener("pointermove", e => choose(Math.round((corner - at(svg, e).y) / GAP)));
-    svg.addEventListener("pointerleave", () => choose(top));
-    svg.addEventListener("keydown", e => {
-      const step = { ArrowDown: -1, ArrowUp: 1 }[e.key];
-      if (step) { e.preventDefault(); choose(pick + step); }
+    const result = cell("fig-in fig-result", null, { style: `grid-column: 5; grid-row: 3 / ${d.places.length + 3}` });
+    [["mae", f(d.mae, 3)], ["rmse", f(d.rmse, 3)], ["missing", String(d.missing)]].forEach(([k, v]) => {
+      tag("span", {}, result, k);
+      tag("b", {}, result, v);
     });
-    draw();
+    function show(on, text) {
+      grid.classList.toggle("fig-focus", on != null);
+      rows.forEach((cells, i) => cells.forEach(c => c.classList.toggle("fig-on", i === on)));
+      caption.innerHTML = on == null ? intro : text;
+    }
+    show(null);
   }
 
   // The four places of an evaluation, like a periodic table: what the answer is held against (a row)
