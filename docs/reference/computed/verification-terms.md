@@ -1,7 +1,8 @@
 # In verification terms
 
-The scores of an agent eval are the scores of forecast verification under another name: the answer is
-the forecast, the reference answer the observation, and repeated runs are the members of an ensemble.
+Computed against a reference, the scores of an agent eval are the scores of forecast verification
+under another name: the answer is the forecast, the reference answer the observation, and repeated
+runs are the members of an ensemble.
 
 | In an agent eval | In forecast verification | In `scores` |
 |---|---|---|

@@ -4,13 +4,14 @@ import json
 import math
 import re
 import runpy
+from pathlib import Path
 
 import numpy as np
 import xarray as xr
 from pydantic_evals.reporting import EvaluationReport
 from scores.probability import crps_for_ensemble
 
-from delta_agent_evals import PHRASES, Verification, answers, water_terms
+from delta_agent_evals import PHRASES, Verification, answers, evaluator, water_terms
 from delta_agent_evals.plot import figure_spec
 
 
@@ -27,7 +28,9 @@ def text(value) -> str:
     if isinstance(value, Verification):
         return value.to_frame().to_string()
     if isinstance(value, EvaluationReport):
-        table = value.render(include_input=True, include_output=True, include_durations=False, include_reasons=True, width=100)
+        table = value.render(
+            include_input=True, include_output=True, include_durations=False, include_reasons=True, width=100
+        )
         return re.sub(r"\x1b\[[0-9;]*m", "", table)  # without the colours of the terminal
     if isinstance(value, dict):
         return "\n\n".join(map(text, value.values()))
@@ -163,7 +166,7 @@ def marked(chunk: str) -> list:
 def jargon() -> dict:
     m = run("plain_language")
     chunks = [chunk for pair in m["ANSWERS"].values() for chunk in pair]
-    passed = [[c.assertions["Jargon"].value for c in r.cases] for r in m["reports"].values()]
+    passed = [answers(r, evaluator("Jargon"))[0].isel(run=0).values for r in m["reports"].values()]
     return {
         "questions": list(m["ANSWERS"]),
         "agents": list(m["reports"]),
@@ -174,8 +177,32 @@ def jargon() -> dict:
     }
 
 
+# the four places of an evaluation: what the answer is held against, and how
+PLACES = ["reference/computed", "reference/judged", "requirements/computed", "requirements/judged"]
+
+
+def quadrants() -> dict:
+    """Per place the bold question and the sentence after it on its page, and whether it has examples."""
+    cells = []
+    for place in PLACES:
+        pages = sorted(f.name for f in Path("docs", place).glob("*.md"))
+        question, about = re.search(
+            r"\*\*(.+?)\*\* (.+?)(?:\n\n|$)", Path("docs", place, "index.md").read_text(), re.S
+        ).groups()
+        cells.append(
+            {
+                "href": f"{place}/",
+                "question": question,
+                "about": " ".join(about.split()),
+                "empty": pages == ["index.md"],
+            }
+        )
+    return {"against": ["Against a reference", "Against requirements"], "how": ["Computed", "Judged"], "cells": cells}
+
+
 FIGURES = {
-    "steps": numbers,
+    "quadrants": quadrants,
+    "steps": dict,  # shapes only, no data
     "errors": numbers,
     "contingency": yes_or_no,
     "fss": maps,

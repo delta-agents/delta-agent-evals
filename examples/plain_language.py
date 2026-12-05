@@ -3,12 +3,13 @@
 Use case: the same three answers by a hydrologist and in plain words. "Discharge" is the volume of
 water per second through a river's cross section to every hydrologist, and to 45% of laypeople
 (docs/water-terms.md). `Jargon` flags such terms in each answer; it needs no reference answer, so
-it also works as an online evaluator on live traffic.
+it also works as an online evaluator on live traffic. `verify` counts its passes over all answers.
 """
 
 from pydantic_evals import Case, Dataset
+from scores.continuous import percent_within_x
 
-from delta_agent_evals import Jargon
+from delta_agent_evals import Jargon, evaluator, verify
 
 ANSWERS = {
     "How much water will the IJssel carry at Zutphen tomorrow?": (
@@ -40,3 +41,4 @@ reports = {
     name: dataset.evaluate_sync(agent, progress=False)
     for name, agent in [("hydrologist", hydrologist), ("plain", plain)]
 }
+plain_answers = verify(evaluator("Jargon"), percent_within_x, threshold=0).on(**reports)

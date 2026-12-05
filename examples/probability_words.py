@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from pydantic_evals import Case, Dataset
 from scores.probability import brier_score
 
-from delta_agent_evals import PHRASES, verify
+from delta_agent_evals import PHRASES, Phrase, verify
 
 
 class Answer(BaseModel):
@@ -43,6 +43,11 @@ async def agent(question: str) -> Answer:
     return Answer(chance=next(w for p, w in WORDS.items() if p in question))
 
 
+def reading(answer: Answer) -> Phrase | None:
+    """The probability word as cautious, average and bold readers take it; a word outside the study is missing."""
+    return PHRASES.get(answer.chance)
+
+
 report = dataset.evaluate_sync(agent, progress=False)
-as_read = verify(lambda a: PHRASES.get(a.chance), brier_score, reference="floods", preserve_dims=["reading"])
+as_read = verify(reading, brier_score, reference="floods", preserve_dims=["reading"])
 brier = as_read.on(report)

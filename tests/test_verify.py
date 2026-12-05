@@ -2,14 +2,16 @@
 
 import itertools
 from collections import defaultdict
+from dataclasses import dataclass
 
 import pytest
 from pydantic import BaseModel
 from pydantic_evals import Case, Dataset
-from scores.continuous import mae
+from pydantic_evals.evaluators import Evaluator, EvaluatorContext
+from scores.continuous import mae, percent_within_x
 from scores.probability import crps_for_ensemble
 
-from delta_agent_evals import answers, each, verify
+from delta_agent_evals import answers, each, evaluator, verify
 
 QUESTIONS = {
     f"How deep is the water at {place} if dike ring 52 breaches?": depth
@@ -49,6 +51,42 @@ def test_a_failed_run_is_a_missing_answer():
     assert verify(None, mae).on(**runs).missing.to_series().to_dict() == {"flaky": 1, "steady": 0}
 
 
+@dataclass
+class NotNegative(Evaluator):
+    """A requirement for every answer: a water depth is never negative."""
+
+    def evaluate(self, ctx: EvaluatorContext) -> bool:
+        return ctx.output >= 0
+
+
+@dataclass
+class Closeness(Evaluator):
+    """A score from 0 to 1 that stands in for a judge: 1 minus the error, at least 0."""
+
+    def evaluate(self, ctx: EvaluatorContext) -> float:
+        return max(0.0, 1 - abs(ctx.output - ctx.expected_output))
+
+
+def test_evaluator_results_count_like_answers():
+    ds = Dataset(name="depth", cases=DATASET.cases, evaluators=[NotNegative(), Closeness()])
+
+    async def careless(question: str) -> float:  # 1.0 at the fire station, -0.5 at the town hall
+        return 1.0 if "fire station" in question else -0.5
+
+    async def flaky(question: str) -> float:
+        if "town hall" in question:
+            raise RuntimeError("the flood model did not answer")
+        return 1.0
+
+    runs = {a.__name__: ds.evaluate_sync(a, progress=False) for a in (careless, flaky)}
+    passed = verify(evaluator("NotNegative"), percent_within_x, threshold=0).on(**runs)
+    # careless passes 1 of 2; flaky passes the one question it answers, and its failed run is missing
+    assert passed["percent_within_x"].values.tolist() == [50.0, 100.0]
+    assert passed.missing.values.tolist() == [0, 1]
+    # closeness 1 and 0 (2.5 m off) for careless: 1 short of a full score is 0 and 1, mae 0.5
+    assert float(verify(evaluator("Closeness"), mae).on(runs["careless"])["mae"]) == pytest.approx(0.5)
+
+
 def test_a_function_of_the_answer_as_field():
     class Answer(BaseModel):
         impact: str
@@ -66,7 +104,10 @@ def test_a_function_of_the_answer_as_field():
     async def agent(question: str) -> Answer:
         return Answer(impact="medium")
 
-    v = verify(lambda a: classes.index(a.impact), mae).on(ds.evaluate_sync(agent, progress=False))
+    def impact_class(answer: Answer) -> int:
+        return classes.index(answer.impact)
+
+    v = verify(impact_class, mae).on(ds.evaluate_sync(agent, progress=False))
     assert float(v["mae"]) == 1  # one class off
 
 

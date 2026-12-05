@@ -33,29 +33,34 @@ Run the lint and the tests before every commit. Commit with a DCO sign-off (`git
   Scopes: `verify`, `measures`, `answers`, `phrases`, `jargon`, `plot`, `examples`, `readme`, `docs`.
 - **Versions** follow [semantic versioning](https://semver.org): `pyproject.toml` and `__version__` carry
   it. Before 1.0, `feat` raises the minor version and `fix` the patch.
-- **Review before every commit** (hook in `.claude/settings.local.json`, local and not in git): the lint and
-  the tests, then a review of the diff: a) can it be less verbose, b) can it be smarter and more compact,
-  idiomatic Python (numpy and xarray over loops where that reads better), c) no build history in the code,
-  d) comments and docs are functional, without references to issues, plans or people.
+- **Review before every commit** (hook in `.claude/settings.local.json`, local and not in git): the lint,
+  the tests and a check on `lambda` and `while`, then a review of the diff: a) can it be less verbose,
+  b) can it be smarter and more compact, idiomatic Python (numpy and xarray over loops where that reads
+  better), c) no build history in the code, d) comments and docs are functional, without references to
+  issues, plans or people.
 - **Think along critically:** look beyond the question. If a name, structure or choice no longer fits, or a
   change affects something elsewhere (score names, README, tests), raise it with a proposal.
+- **No fallbacks.** It works, or it raises. No `except` that hides an error: an error is a signal to fix
+  something. A missing answer as NaN is a meaning, counted in `.missing`, not a fallback.
+- **No `lambda` and no `while`** in Python: named functions, for loops, comprehensions or iterators.
+- **Packages with uv:** add one with `uv add …`, never with pip.
 - **No mocks in tests.** Tests run real `Dataset`s of questions as text with a small agent function whose
   answers are known, and check the measures against values worked out by hand.
-- **Data:** answers, questions or reference data from clients or projects never go in git. Example data is
-  fictitious.
+- **Secrets and data never in git:** API keys (`env/.env`, read with python-dotenv), and answers, questions or
+  reference data from clients or projects. Example data is fictitious.
 
 ## Layout
 
 | Path | Role |
 |---|---|
-| `src/delta_agent_evals/verify.py` | `answers` (a report as `(question, run, ...)` arrays), `verify`, `each`, `Verification` (with `.to_frame`, `.plot`) |
+| `src/delta_agent_evals/verify.py` | `answers` (a report as `(question, run, ...)` arrays), `verify`, `each`, `evaluator` (the result of an evaluator as field), `Verification` (with `.to_frame`, `.plot`) |
 | `src/delta_agent_evals/jargon.py` | `WATER_TERMS` and the `Jargon` evaluator: water terms most laypeople misread (Venhuizen et al. 2019) |
 | `src/delta_agent_evals/measures.py` | `contingency`: the measures of one contingency table of `scores` as one `metric(fcst, obs)` |
 | `src/delta_agent_evals/answer_types.py` | Answers with dimensions: `Grid`, `Ensemble`, `Series` |
 | `src/delta_agent_evals/phrases.py` | `PHRASES`: how readers take 29 Dutch probability words (Willems, Albers & Smeets 2020) |
 | `src/delta_agent_evals/plot.py` | A `Verification` as an Observable Plot figure (optional `plot` extra) |
 | `examples/` | One kind of measure per file, with a use case from flood management; `tests/test_examples.py` checks their numbers |
-| `docs/`, `zensical.toml` | The documentation site: each example runs while it is built (`docs/show.py`), and `docs/js/figures.js` shows how its measure comes about; the README stays short and links to it |
+| `docs/`, `zensical.toml` | The documentation site, ordered by the four places of an evaluation (`reference/` or `requirements/`, each `computed/` or `judged/`, empty places kept): each example runs while it is built (`docs/show.py`), and `docs/js/figures.js` shows how its measure comes about; the README stays short and links to it |
 | `images/` | Two figures of the site for the README, as light and dark SVG |
 | `notebooks/` | Evals of real agents through OpenRouter, such as with and without the overstroomik.nl tool (`overstroomik.py`); not run in CI |
 
