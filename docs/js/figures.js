@@ -445,7 +445,6 @@
       [0, 2, 1.55, 1, "answer"], [0, 2, REF + 0.55, 1, "hi"], [3, 4, 7, 2.5, "answer"],
       [1, 4, NAN[0] + 0.55, NAN[1], "mid", true],
     ];
-    const notes = ["Dataset", "evaluate(repeat=…)", "fcst · obs", "a metric of scores", ".data · .missing"];
 
     function draw() {
       svg.replaceChildren();
@@ -456,8 +455,7 @@
         el("polygon", { points: pts(plate, z), fill: C(i === 4 ? "accent" : "plate"), stroke: C(on ? "hi" : "lo"), "stroke-width": on ? 1.4 : 0.9 }, g);
         content[i](el("g", { transform: `matrix(${0.866 * S},${0.5 * S},${-0.866 * S},${0.5 * S},${CX},${TOP - z})` }, g));
         const [lx, ly] = P(U, 0, z);
-        el("text", { x: lx + 14, y: ly - 2, fill: C(on ? "hi" : "mid") }, g, name);
-        el("text", { x: lx + 14, y: ly + 13, fill: C("mid"), class: "fig-small" }, g, notes[i]);
+        el("text", { x: lx + 14, y: ly + 4, fill: C(on ? "hi" : "mid") }, g, name);
         g.addEventListener("pointerenter", () => choose(i));
       });
       // the threads over all plates, with a dot where they start and land
@@ -467,9 +465,9 @@
         [y0, y1].forEach(y => el("circle", { cx: x, cy: y, r: 2, fill: C(ink), "pointer-events": "none" }, svg));
       });
       // who does which steps, beside the names: pydantic-evals the first two plates, verify the other three
-      const x = P(U, 0, 0)[0] + 140;
+      const x = P(U, 0, 0)[0] + 110;
       [["pydantic-evals", 0, 1], ["verify", 2, 4]].forEach(([who, a, b]) => {
-        const y0 = P(U, 0, a * GAP)[1] + 16, y1 = P(U, 0, b * GAP)[1] - 14;
+        const y0 = P(U, 0, a * GAP)[1] + 12, y1 = P(U, 0, b * GAP)[1] - 8;
         el("path", { d: `M${x - 5},${y0} H${x} V${y1} H${x - 5}`, fill: "none", stroke: C("mid"), "stroke-width": 0.9 }, svg);
         label(svg, x + 8, (y0 + y1) / 2 + 4, who, "mid", "fig-small");
       });
