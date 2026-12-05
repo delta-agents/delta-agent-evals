@@ -5,19 +5,19 @@
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
-**delta-agent-evals** scores the answers of artificial intelligence (AI) agents against reference
-answers: how often they pass, how far off they are, how consistent they are over runs, and what a tool
-adds. The questions run in [pydantic-evals](https://ai.pydantic.dev/evals/); the numbers come from
-[scores](https://github.com/nci/scores), built to verify water and weather models. A single function,
-`verify`, handles numbers, yes or no, probabilities, ensembles, and maps per lead time.
+**delta-agent-evals** evaluates the answers of artificial intelligence (AI) agents. Each evaluation has
+a place in four: against a reference answer or against requirements, computed or judged. In every
+place, a single function, `verify`, counts the results over all questions, runs and agents with the
+metrics of [scores](https://github.com/nci/scores), built to verify water and weather models. The
+questions run in [pydantic-evals](https://ai.pydantic.dev/evals/).
 
 *Developed by [HKV lijn in water](https://www.hkv.nl) for [Delta Agents](https://delta-agents.nl).*
 
 ## Documentation
 
 Explore the [documentation site](https://delta-agents.github.io/delta-agent-evals/), ordered by
-four places: against a reference answer or against requirements, computed or judged. Language
-models can read it via [llms.txt](https://delta-agents.github.io/delta-agent-evals/llms.txt) and
+these four places. Language models can read it via
+[llms.txt](https://delta-agents.github.io/delta-agent-evals/llms.txt) and
 [llms-full.txt](https://delta-agents.github.io/delta-agent-evals/llms-full.txt).
 [notebooks/overstroomik_eval.ipynb](notebooks/overstroomik_eval.ipynb) evaluates real agents with and
 without a tool: pass rate, error, consistency, tool calls, seconds and tokens per run.
@@ -83,7 +83,8 @@ fss["fss_2d"]  # per hour: 1.00, 0.75, 0.67 per 25 m pixel; 1.00, 0.92, 0.83 ove
 
 ## Features
 
-- Apply any metric from `scores` to a pydantic-evals report through one entry point: `verify`.
+- Apply any metric from `scores` to a pydantic-evals report through one entry point: `verify`, on
+  the answers or on the result of any evaluator (`evaluator(name)`).
 - Evaluate scalars (numbers, yes or no, probabilities) and multidimensional types: `Grid`,
   `Ensemble`, `Series`, or anything with `to_xarray()`.
 - Count pass rates over all questions rather than averaging per question; count runs without an
