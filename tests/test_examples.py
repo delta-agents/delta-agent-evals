@@ -86,6 +86,17 @@ def test_seed_questions():
     # 95th: 0.95 * (0.2 + 0.3 + 0.1) above it, 0.05 * (0.2 + 0.1 + 0.2 + 0.1 + 0.2 + 0.4 + 0.5) below it
     found = [float(seed_questions.quantiles[p]["quantile_score"]) for p in (5, 50, 95)]
     assert found == pytest.approx([0.0245, 0.125, 0.0655])
+    # statistical accuracy: 2 N I(s, p) with s = (0, 0.2, 0.5, 0.3), p = (0.05, 0.45, 0.45, 0.05), N = 10,
+    # 0.2 ln(0.2 / 0.45) + 0.5 ln(0.5 / 0.45) + 0.3 ln(0.3 / 0.05) = 0.428, so 2 N I = 8.56;
+    # P(chi-square with 3 degrees of freedom > 8.56) = 0.036, below the cut-off of 0.05: weight 0
+    expert = seed_questions.expert
+    assert float(expert["statistical_accuracy"]) == pytest.approx(0.0357, abs=1e-4)
+    assert float(expert["classical_model_weight"]) == 0
+    # information, sum p ln(p / r) with p = (0.05, 0.45, 0.45, 0.05) and r the bins' share of the background:
+    # inside the 0.6 m band, bins 0.06, 0.3, 0.3, 0.06 of 0.72: 0.1 ln 0.6 + 0.9 ln 1.08 = 0.01818, 7 times;
+    # e = 0.2, 0.3, 0.1 m above it, bins 0.1 (0.6 + e), 0.3, 0.3, e + 0.1 (0.6 + e) of 1.2 (0.6 + e):
+    # 0.2145, 0.3098, 0.1126; the mean of ten (7 * 0.01818 + 0.6368) / 10 = 0.07641
+    assert float(expert["information_score"]) == pytest.approx(0.076407, abs=1e-6)
 
 
 def test_comparing_agents():
