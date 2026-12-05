@@ -7,6 +7,7 @@ from pathlib import Path
 import comparing_agents
 import continuous_errors
 import ensembles
+import judging_the_judge
 import numpy as np
 import plain_language
 import probability_words
@@ -136,11 +137,21 @@ def test_the_example_in_the_readme(tmp_path):
     assert values(found["hits"], "percent_within_x") == pytest.approx([200 / 3, 100, 100])
 
 
+def test_judging_the_judge():
+    table = judging_the_judge.table.data
+    # the event is an answer that says something else: 2 caught (A1, N348), 1 missed (first floor),
+    # 1 false alarm (gas and power), 2 passed by both
+    assert float(table.probability_of_detection) == pytest.approx(2 / 3)
+    assert float(table.false_alarm_ratio) == pytest.approx(1 / 3)
+    # the judge fails as many answers as the expert, (2 + 1) / (2 + 1): the count hides both errors
+    assert float(table.frequency_bias) == 1.0
+
+
 def test_the_four_places_of_the_docs():
     show = runpy.run_path(str(DOCS / "show.py"))
     cells = show["quadrants"]()["cells"]
     # a place is empty while its folder only holds index.md; each question is the bold start of its page
-    assert [c["empty"] for c in cells] == [False, True, False, True]
+    assert [c["empty"] for c in cells] == [False, False, False, True]
     assert cells[2]["question"] == "Does the answer follow the rules?"
     # the jargon figure reads its passes through evaluator(): all hydrologist's answers fail, all plain ones pass
     assert show["jargon"]()["passed"] == [[0.0, 1.0]] * 3

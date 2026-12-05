@@ -21,7 +21,10 @@ nav = [
       { "Probability words" = "reference/computed/probability-words.md" },
       { "In verification terms" = "reference/computed/verification-terms.md" },
     ] },
-    { "Judged" = ["reference/judged/index.md"] },
+    { "Judged" = [
+      "reference/judged/index.md",
+      { "Judging the judge" = "reference/judged/judging-the-judge.md" },
+    ] },
   ] },
   { "Against requirements" = [
     { "Computed" = [
@@ -110,6 +113,7 @@ full_output = "llms-full.txt"
   { "reference/computed/probability-words.md" = "Probability words, as readers take them" },
   { "reference/computed/verification-terms.md" = "The agent-eval words in forecast verification and in scores" },
   { "reference/judged/index.md" = "Judged against a reference" },
+  { "reference/judged/judging-the-judge.md" = "The verdicts of a judge against those of an expert" },
 ]
 "Against requirements" = [
   { "requirements/computed/index.md" = "Computed against requirements" },

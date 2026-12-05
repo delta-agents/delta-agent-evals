@@ -478,6 +478,24 @@
     draw();
   }
 
+  // Judging the judge: per answer the expert's verdict and the judge's, and where they part.
+  function verdicts(figure, d) {
+    const grid = tag("div", { class: "fig-answers" }, figure);
+    ["reference answer", "the agent's answer"].forEach(h => tag("div", { class: "fig-head" }, grid, h));
+    const word = same => (same ? "same" : "other");
+    d.answers.forEach((a, i) => {
+      const agree = d.expert[i] === d.judge[i];
+      const outcome = agree ? (d.expert[i] ? "both pass" : "both fail") : d.judge[i] ? "the judge misses it" : "the judge fails it";
+      const row = tag("div", { class: "fig-question" }, grid, `expert: ${word(d.expert[i])} meaning, judge: ${word(d.judge[i])} meaning, `);
+      tag("span", { style: `color: ${C(agree ? "good" : "bad")}` }, row, outcome);
+      tag("div", { class: "fig-answer" }, grid, d.references[i]);
+      tag("div", { class: "fig-answer" }, grid, a);
+    });
+    tag("figcaption", {}, figure).innerHTML =
+      `The judge catches <b>${f(d.pod * 100, 0)}%</b> of the answers that say something else; ` +
+      `<b>${f(d.far * 100, 0)}%</b> of the answers it fails say the same.`;
+  }
+
   // The four places of an evaluation, like a periodic table: what the answer is held against (a row)
   // and how (a column). Each place shows its question; a place without examples is empty.
   function quadrants(figure, d) {
@@ -507,7 +525,7 @@
     caption.innerHTML = intro;
   }
 
-  const KINDS = { quadrants, errors, contingency, fss, ensemble, compare, words, jargon, steps };
+  const KINDS = { verdicts, quadrants, errors, contingency, fss, ensemble, compare, words, jargon, steps };
 
   function mount(figure) {
     if (figure.dataset.mounted) return;

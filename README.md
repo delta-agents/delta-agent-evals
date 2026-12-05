@@ -105,6 +105,7 @@ fss["fss_2d"]  # per hour: 1.00, 0.75, 0.67 per 25 m pixel; 1.00, 0.92, 0.83 ove
 | [Ensembles](https://delta-agents.github.io/delta-agent-evals/reference/computed/ensembles/) | [ensembles.py](examples/ensembles.py) | What will the water level be? |
 | [Comparing agents](https://delta-agents.github.io/delta-agent-evals/comparing-agents/) | [comparing_agents.py](examples/comparing_agents.py) | Better than without tools? |
 | [Probability words](https://delta-agents.github.io/delta-agent-evals/reference/computed/probability-words/) | [probability_words.py](examples/probability_words.py) | How likely is it to flood? |
+| [Judging the judge](https://delta-agents.github.io/delta-agent-evals/reference/judged/judging-the-judge/) | [judging_the_judge.py](examples/judging_the_judge.py) | Can the judge take the expert's place? |
 | [Plain language](https://delta-agents.github.io/delta-agent-evals/requirements/computed/plain-language/) | [plain_language.py](examples/plain_language.py) | Do people understand the answer? |
 
 ## Installation

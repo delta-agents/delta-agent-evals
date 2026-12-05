@@ -177,6 +177,18 @@ def jargon() -> dict:
     }
 
 
+def verdicts() -> dict:
+    m = run("judging_the_judge")
+    return {
+        "references": [r for r, _ in m["PAIRS"]],
+        "answers": [a for _, a in m["PAIRS"]],
+        "expert": [e for e, _ in m["PAIRS"].values()],
+        "judge": [j for _, j in m["PAIRS"].values()],
+        "pod": float(m["table"]["probability_of_detection"]),
+        "far": float(m["table"]["false_alarm_ratio"]),
+    }
+
+
 # the four places of an evaluation: what the answer is held against, and how
 PLACES = ["reference/computed", "reference/judged", "requirements/computed", "requirements/judged"]
 
@@ -210,4 +222,5 @@ FIGURES = {
     "compare": compare,
     "words": words,
     "jargon": jargon,
+    "verdicts": verdicts,
 }
