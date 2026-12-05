@@ -26,6 +26,7 @@ site was built.
 | [Yes or no](yes-or-no.md) | Yes or no, and a probability | Will it flood? |
 | [Maps](maps.md) | A map per lead time | Where is the water, every hour? |
 | [Ensembles](ensembles.md) | An ensemble | What will the water level be? |
+| [Seed questions](seed-questions.md) | Percentiles, as an expert gives them | Is the agent as sure as it should be? |
 | [Probability words](probability-words.md) | A word such as "likely" | How likely is it to flood? |
 
 ## The answers

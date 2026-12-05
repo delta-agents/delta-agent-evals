@@ -7,10 +7,12 @@ from pathlib import Path
 import comparing_agents
 import continuous_errors
 import ensembles
+import judging_the_judge
 import numpy as np
 import plain_language
 import probability_words
 import pytest
+import seed_questions
 import spatial_fss
 import yes_or_no
 
@@ -75,6 +77,28 @@ def test_ensembles():
     assert values(ensembles.ranks, "rank_histogram") == pytest.approx([1 / 3, 0, 1 / 3, 1 / 3, 0])
 
 
+def test_seed_questions():
+    # measured minus the 50th percentile: 0.5, 0.6, 0.4 above the 95th (+0.3); 0.1, 0.2, 0.1, 0.2, 0.1
+    # between the 50th and 95th; -0.1, -0.2 between the 5th and 50th; none below the 5th (-0.3)
+    assert values(seed_questions.bins, "rank_histogram") == pytest.approx([0, 0.2, 0.5, 0.3])
+    # quantile score of level a: a (y - q) when y >= q, else (1 - a) (q - y); per percentile the mean of ten
+    # 5th: 0.05 * sum(d + 0.3) = 0.05 * (1.9 + 3); 50th: 0.5 * sum|d| = 0.5 * 2.5
+    # 95th: 0.95 * (0.2 + 0.3 + 0.1) above it, 0.05 * (0.2 + 0.1 + 0.2 + 0.1 + 0.2 + 0.4 + 0.5) below it
+    found = [float(seed_questions.quantiles[p]["quantile_score"]) for p in (5, 50, 95)]
+    assert found == pytest.approx([0.0245, 0.125, 0.0655])
+    # statistical accuracy: 2 N I(s, p) with s = (0, 0.2, 0.5, 0.3), p = (0.05, 0.45, 0.45, 0.05), N = 10,
+    # 0.2 ln(0.2 / 0.45) + 0.5 ln(0.5 / 0.45) + 0.3 ln(0.3 / 0.05) = 0.428, so 2 N I = 8.56;
+    # P(chi-square with 3 degrees of freedom > 8.56) = 0.036, below the cut-off of 0.05: weight 0
+    expert = seed_questions.expert
+    assert float(expert["statistical_accuracy"]) == pytest.approx(0.0357, abs=1e-4)
+    assert float(expert["classical_model_weight"]) == 0
+    # information, sum p ln(p / r) with p = (0.05, 0.45, 0.45, 0.05) and r the bins' share of the background:
+    # inside the 0.6 m band, bins 0.06, 0.3, 0.3, 0.06 of 0.72: 0.1 ln 0.6 + 0.9 ln 1.08 = 0.01818, 7 times;
+    # e = 0.2, 0.3, 0.1 m above it, bins 0.1 (0.6 + e), 0.3, 0.3, e + 0.1 (0.6 + e) of 1.2 (0.6 + e):
+    # 0.2145, 0.3098, 0.1126; the mean of ten (7 * 0.01818 + 0.6368) / 10 = 0.07641
+    assert float(expert["information_score"]) == pytest.approx(0.076407, abs=1e-6)
+
+
 def test_comparing_agents():
     assert values(comparing_agents.errors, "mae") == pytest.approx([0.65 / 4, 5 / 4])
     # per question the agent's error minus the guess's: 0.05 - 0.5, 0.2 - 0.5, 0 - 1.5, 0.4 - 2.5
@@ -136,11 +160,25 @@ def test_the_example_in_the_readme(tmp_path):
     assert values(found["hits"], "percent_within_x") == pytest.approx([200 / 3, 100, 100])
 
 
+def test_judging_the_judge():
+    table = judging_the_judge.table.data
+    # the event is an answer that says something else: 2 caught (A1, N348), 1 missed (first floor),
+    # 1 false alarm (gas and power), 2 passed by both
+    assert float(table.probability_of_detection) == pytest.approx(2 / 3)
+    assert float(table.false_alarm_ratio) == pytest.approx(1 / 3)
+    # the judge fails as many answers as the expert, (2 + 1) / (2 + 1): the count hides both errors
+    assert float(table.frequency_bias) == 1.0
+    # agreement on 4 of 6; by chance (3/6)(3/6) + (3/6)(3/6) = 1/2, so kappa = (2/3 - 1/2) / (1 - 1/2) = 1/3
+    agreement = judging_the_judge.agreement.data
+    assert float(agreement.accuracy) == pytest.approx(2 / 3)
+    assert float(agreement.cohens_kappa) == pytest.approx(1 / 3)
+
+
 def test_the_four_places_of_the_docs():
     show = runpy.run_path(str(DOCS / "show.py"))
     cells = show["quadrants"]()["cells"]
     # a place is empty while its folder only holds index.md; each question is the bold start of its page
-    assert [c["empty"] for c in cells] == [False, True, False, True]
+    assert [c["empty"] for c in cells] == [False, False, False, True]
     assert cells[2]["question"] == "Does the answer follow the rules?"
     # the jargon figure reads its passes through evaluator(): all hydrologist's answers fail, all plain ones pass
     assert show["jargon"]()["passed"] == [[0.0, 1.0]] * 3

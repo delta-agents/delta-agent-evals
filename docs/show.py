@@ -130,6 +130,21 @@ def ensembles() -> dict:
     }
 
 
+def seeds() -> dict:
+    m = run("seed_questions")
+    return {
+        "years": list(m["MEASURED"]),
+        "measured": list(m["MEASURED"].values()),
+        "answers": list(m["ANSWERS"].values()),
+        "bins": m["bins"]["rank_histogram"].values,
+        "expected": [0.05, 0.45, 0.45, 0.05],
+        "quantile": {p: float(v["quantile_score"]) for p, v in m["quantiles"].items()},
+        "accuracy": float(m["expert"]["statistical_accuracy"]),
+        "information": float(m["expert"]["information_score"]),
+        "weight": float(m["expert"]["classical_model_weight"]),
+    }
+
+
 def compare() -> dict:
     m = run("comparing_agents")
     per_question = m["per_question"]["mae"]
@@ -177,6 +192,20 @@ def jargon() -> dict:
     }
 
 
+def verdicts() -> dict:
+    m = run("judging_the_judge")
+    return {
+        "references": [r for r, _ in m["PAIRS"]],
+        "answers": [a for _, a in m["PAIRS"]],
+        "expert": [e for e, _ in m["PAIRS"].values()],
+        "judge": [j for _, j in m["PAIRS"].values()],
+        "pod": float(m["table"]["probability_of_detection"]),
+        "far": float(m["table"]["false_alarm_ratio"]),
+        "accuracy": float(m["agreement"]["accuracy"]),
+        "kappa": float(m["agreement"]["cohens_kappa"]),
+    }
+
+
 # the four places of an evaluation: what the answer is held against, and how
 PLACES = ["reference/computed", "reference/judged", "requirements/computed", "requirements/judged"]
 
@@ -207,7 +236,9 @@ FIGURES = {
     "contingency": yes_or_no,
     "fss": maps,
     "ensemble": ensembles,
+    "seeds": seeds,
     "compare": compare,
     "words": words,
     "jargon": jargon,
+    "verdicts": verdicts,
 }

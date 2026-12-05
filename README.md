@@ -89,6 +89,8 @@ fss["fss_2d"]  # per hour: 1.00, 0.75, 0.67 per 25 m pixel; 1.00, 0.92, 0.83 ove
   `Ensemble`, `Series`, or anything with `to_xarray()`.
 - Count pass rates over all questions rather than averaging per question; count runs without an
   answer per agent.
+- Score an agent's percentiles as an expert's on seed questions: statistical accuracy, information
+  and weight of the classical model (`scores_extended`).
 - Repeat a question to see how consistent an agent is; sweep options with `each(...)`.
 - Compare agents side by side, with and without a tool, and test the difference with `scores`.
 - Check reader interpretation: probability words like "likely" per reader (`PHRASES`) and water
@@ -103,8 +105,10 @@ fss["fss_2d"]  # per hour: 1.00, 0.75, 0.67 per 25 m pixel; 1.00, 0.92, 0.83 ove
 | [Yes or no](https://delta-agents.github.io/delta-agent-evals/reference/computed/yes-or-no/) | [yes_or_no.py](examples/yes_or_no.py) | Will it flood? |
 | [Maps](https://delta-agents.github.io/delta-agent-evals/reference/computed/maps/) | [spatial_fss.py](examples/spatial_fss.py) | Where is the water, every hour? |
 | [Ensembles](https://delta-agents.github.io/delta-agent-evals/reference/computed/ensembles/) | [ensembles.py](examples/ensembles.py) | What will the water level be? |
+| [Seed questions](https://delta-agents.github.io/delta-agent-evals/reference/computed/seed-questions/) | [seed_questions.py](examples/seed_questions.py) | Is the agent as sure as it should be? |
 | [Comparing agents](https://delta-agents.github.io/delta-agent-evals/comparing-agents/) | [comparing_agents.py](examples/comparing_agents.py) | Better than without tools? |
 | [Probability words](https://delta-agents.github.io/delta-agent-evals/reference/computed/probability-words/) | [probability_words.py](examples/probability_words.py) | How likely is it to flood? |
+| [Judging the judge](https://delta-agents.github.io/delta-agent-evals/reference/judged/judging-the-judge/) | [judging_the_judge.py](examples/judging_the_judge.py) | Can the judge take the expert's place? |
 | [Plain language](https://delta-agents.github.io/delta-agent-evals/requirements/computed/plain-language/) | [plain_language.py](examples/plain_language.py) | Do people understand the answer? |
 
 ## Installation
@@ -135,8 +139,10 @@ Read [Contributing](https://delta-agents.github.io/delta-agent-evals/contributin
 ## Built on
 
 delta-agent-evals relies on [scores](https://github.com/nci/scores) (Leeuwenburg et al. 2024,
-<https://doi.org/10.21105/joss.06889>) for all metrics and
-[pydantic-evals](https://ai.pydantic.dev/evals/) to run questions. Reader-interpretation checks draw
+<https://doi.org/10.21105/joss.06889>) for its metrics and
+[pydantic-evals](https://ai.pydantic.dev/evals/) to run questions. What `scores` lacks, such as the
+classical model of structured expert judgment (Cooke 1991; Rongen et al. 2024), is in
+`scores_extended`, written as `scores` writes its own. Reader-interpretation checks draw
 on Willems, Albers & Smeets (2020, <https://doi.org/10.22323/2.19020203>) and Venhuizen et al.
 (2019, <https://doi.org/10.5194/hess-23-393-2019>).
 

@@ -592,13 +592,15 @@ wheels = [
 
 [[package]]
 name = "delta-agent-evals"
-version = "0.7.0"
+version = "0.8.0"
 source = { editable = "." }
 dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pandas" },
     { name = "pydantic-evals" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "scores" },
     { name = "xarray" },
 ]
@@ -633,6 +635,7 @@ requires-dist = [
     { name = "pandas" },
     { name = "pydantic-evals", specifier = ">=2.75" },
     { name = "pyobsplot", marker = "extra == 'plot'", specifier = ">=0.5" },
+    { name = "scipy" },
     { name = "scores", specifier = ">=2.7" },
     { name = "xarray" },
 ]
