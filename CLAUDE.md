@@ -33,16 +33,21 @@ Run the lint and the tests before every commit. Commit with a DCO sign-off (`git
   Scopes: `verify`, `measures`, `answers`, `phrases`, `jargon`, `plot`, `examples`, `readme`, `docs`.
 - **Versions** follow [semantic versioning](https://semver.org): `pyproject.toml` and `__version__` carry
   it. Before 1.0, `feat` raises the minor version and `fix` the patch.
-- **Review before every commit** (hook in `.claude/settings.local.json`, local and not in git): the lint and
-  the tests, then a review of the diff: a) can it be less verbose, b) can it be smarter and more compact,
-  idiomatic Python (numpy and xarray over loops where that reads better), c) no build history in the code,
-  d) comments and docs are functional, without references to issues, plans or people.
+- **Review before every commit** (hook in `.claude/settings.local.json`, local and not in git): the lint,
+  the tests and a check on `lambda` and `while`, then a review of the diff: a) can it be less verbose,
+  b) can it be smarter and more compact, idiomatic Python (numpy and xarray over loops where that reads
+  better), c) no build history in the code, d) comments and docs are functional, without references to
+  issues, plans or people.
 - **Think along critically:** look beyond the question. If a name, structure or choice no longer fits, or a
   change affects something elsewhere (score names, README, tests), raise it with a proposal.
+- **No fallbacks.** It works, or it raises. No `except` that hides an error: an error is a signal to fix
+  something. A missing answer as NaN is a meaning, counted in `.missing`, not a fallback.
+- **No `lambda` and no `while`** in Python: named functions, for loops, comprehensions or iterators.
+- **Packages with uv:** add one with `uv add …`, never with pip.
 - **No mocks in tests.** Tests run real `Dataset`s of questions as text with a small agent function whose
   answers are known, and check the measures against values worked out by hand.
-- **Data:** answers, questions or reference data from clients or projects never go in git. Example data is
-  fictitious.
+- **Secrets and data never in git:** API keys (`env/.env`, read with python-dotenv), and answers, questions or
+  reference data from clients or projects. Example data is fictitious.
 
 ## Layout
 

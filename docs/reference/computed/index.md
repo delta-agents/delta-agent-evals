@@ -34,7 +34,7 @@ site was built.
 
 - `None`: the answer itself, such as a number or a `Grid`
 - `"max_depth_m"` or `"answer.max_depth_m"`: an attribute or key; a typo raises
-- `lambda a: CLASSES.index(a.impact)`: any function of the answer, here an ordered class
+- a function of the answer, such as `impact_class` that gives the index of an ordered class
 
 `reference="floods"` picks another field in the reference answer, such as a probability against a
 yes or no. A yes or no counts as 1 or 0. Anything with `to_xarray()` brings its own dimensions:

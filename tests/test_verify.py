@@ -104,7 +104,10 @@ def test_a_function_of_the_answer_as_field():
     async def agent(question: str) -> Answer:
         return Answer(impact="medium")
 
-    v = verify(lambda a: classes.index(a.impact), mae).on(ds.evaluate_sync(agent, progress=False))
+    def impact_class(answer: Answer) -> int:
+        return classes.index(answer.impact)
+
+    v = verify(impact_class, mae).on(ds.evaluate_sync(agent, progress=False))
     assert float(v["mae"]) == 1  # one class off
 
 

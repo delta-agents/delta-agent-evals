@@ -50,10 +50,10 @@ def water_terms(text: str) -> list[tuple[int, int, Term]]:
     term wins: "river basin" is not also "river".
     """
     found: list[tuple[int, int, Term]] = []
-    for t in sorted(WATER_TERMS.values(), key=lambda t: -len(t.term)):
-        for m in re.finditer(rf"\b{t.term}s?\b", text):
+    for term in sorted(WATER_TERMS, key=len, reverse=True):
+        for m in re.finditer(rf"\b{term}s?\b", text):
             if not any(a < m.end() and m.start() < b for a, b, _ in found):
-                found.append((m.start(), m.end(), t))
+                found.append((m.start(), m.end(), WATER_TERMS[term]))
     return sorted(found)
 
 
