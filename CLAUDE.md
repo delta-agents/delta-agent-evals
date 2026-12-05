@@ -48,14 +48,14 @@ Run the lint and the tests before every commit. Commit with a DCO sign-off (`git
 
 | Path | Role |
 |---|---|
-| `src/delta_agent_evals/verify.py` | `answers` (a report as `(question, run, ...)` arrays), `verify`, `each`, `Verification` (with `.to_frame`, `.plot`) |
+| `src/delta_agent_evals/verify.py` | `answers` (a report as `(question, run, ...)` arrays), `verify`, `each`, `evaluator` (the result of an evaluator as field), `Verification` (with `.to_frame`, `.plot`) |
 | `src/delta_agent_evals/jargon.py` | `WATER_TERMS` and the `Jargon` evaluator: water terms most laypeople misread (Venhuizen et al. 2019) |
 | `src/delta_agent_evals/measures.py` | `contingency`: the measures of one contingency table of `scores` as one `metric(fcst, obs)` |
 | `src/delta_agent_evals/answer_types.py` | Answers with dimensions: `Grid`, `Ensemble`, `Series` |
 | `src/delta_agent_evals/phrases.py` | `PHRASES`: how readers take 29 Dutch probability words (Willems, Albers & Smeets 2020) |
 | `src/delta_agent_evals/plot.py` | A `Verification` as an Observable Plot figure (optional `plot` extra) |
 | `examples/` | One kind of measure per file, with a use case from flood management; `tests/test_examples.py` checks their numbers |
-| `docs/`, `zensical.toml` | The documentation site: each example runs while it is built (`docs/show.py`), and `docs/js/figures.js` shows how its measure comes about; the README stays short and links to it |
+| `docs/`, `zensical.toml` | The documentation site, ordered by the four places of an evaluation (`reference/` or `requirements/`, each `computed/` or `judged/`, empty places kept): each example runs while it is built (`docs/show.py`), and `docs/js/figures.js` shows how its measure comes about; the README stays short and links to it |
 | `images/` | Two figures of the site for the README, as light and dark SVG |
 | `notebooks/` | Evals of real agents through OpenRouter, such as with and without the overstroomik.nl tool (`overstroomik.py`); not run in CI |
 

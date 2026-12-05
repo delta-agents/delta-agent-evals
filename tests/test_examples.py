@@ -115,6 +115,8 @@ def test_plain_language():
     # "downstream" (58%) passes, and "river" inside "river basin" is not counted twice
     assert [r.split(":")[0] for r in flagged["hydrologist"]] == ['"discharge"', '"river basin"', '"groundwater"']
     assert flagged["plain"] == []
+    # hydrologist: 0 of 3 answers pass; plain: 3 of 3, so 0% and 100%
+    assert plain_language.plain_answers["percent_within_x"].values.tolist() == [0.0, 100.0]
 
 
 def test_water_terms_in_the_docs_match():
@@ -132,3 +134,13 @@ def test_the_example_in_the_readme(tmp_path):
     assert float(found["errors"]["rmse"]) == pytest.approx(((0.05**2 + 0.2**2) / 3) ** 0.5)
     # 2, 3 and 3 of the three answers are within 0.1, 0.25 and 0.5 m
     assert values(found["hits"], "percent_within_x") == pytest.approx([200 / 3, 100, 100])
+
+
+def test_the_four_places_of_the_docs():
+    show = runpy.run_path(str(DOCS / "show.py"))
+    cells = show["quadrants"]()["cells"]
+    # a place is empty while its folder only holds index.md; each question is the bold start of its page
+    assert [c["empty"] for c in cells] == [False, True, False, True]
+    assert cells[2]["question"] == "Does the answer follow the rules?"
+    # the jargon figure reads its passes through evaluator(): all hydrologist's answers fail, all plain ones pass
+    assert show["jargon"]()["passed"] == [[0.0, 1.0]] * 3

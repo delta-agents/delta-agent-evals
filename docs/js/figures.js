@@ -109,14 +109,14 @@
         errs.push([i, e]);
         line(g, X(ref), y, X(a), y, "answer", 2);
         dot(g, X(a), y, 5, e <= x + 1e-9 ? "answer" : "plate", "answer");
-        label(g, W, y + 4, f(e), "hi", "fig-mono", "end");
+        label(g, W, y + 4, f(e), "hi", null, "end");
       });
       const term = ([i, e], s) => (i === hover ? `<b>${s(e)}</b>` : s(e)), k = errs.length;
       return [H + 4,
         `<b>MAE</b> = (${errs.map(r => term(r, f)).join(" + ")}) / ${k} = <b>${f(d.mae, 3)}</b> m. ` +
         `<b>RMSE</b> = √((${errs.map(r => term(r, e => `${f(e)}²`)).join(" + ")}) / ${k}) = <b>${f(d.rmse, 3)}</b> m. ` +
         `<b>Within ± ${x} m</b>: <b>${f(d.within[d.thresholds.indexOf(x)], 0)}%</b> of the answers. ` +
-        `The question without an answer is NaN (not a number), left out of every measure and counted in <code>missing</code>.`];
+        `The question without an answer is NaN (not a number), left out of every measure and counted in missing.`];
     }, p => (p.y > top && p.y < top + n * rowH ? Math.floor((p.y - top) / rowH) : null));
   }
 
@@ -160,7 +160,7 @@
       formulas.forEach(([short, key, words, top, bottom], i) => {
         const y = fy + i * 40, g = el("g", { opacity: (cell && !uses(i).includes(cell)) || (used && hover !== i) ? 0.3 : 1 }, svg);
         el("text", { x: fx, y: y + 12, fill: C("hi") }, g).innerHTML = `<tspan font-weight="600">${short}</tspan> = ${words}`;
-        label(g, fx, y + 29, `= ${ratio(top, bottom)} = ${f(d.measures[key])}`, "mid", "fig-mono");
+        label(g, fx, y + 29, `= ${ratio(top, bottom)} = ${f(d.measures[key])}`, "mid");
         regions.push({ id: i, x: fx, y, w: W - fx, h: 36 });
       });
       // the Brier score of the probabilities
@@ -174,7 +174,7 @@
         box(svg, X(o) - 4, y - 4, 8, 8, "hi");
         line(svg, X(v), y, X(o), y, "answer", 2);
         dot(svg, X(v), y, 5, "answer");
-        label(svg, W, y + 4, `(${f(v)} − ${o})² = ${f((v - o) ** 2)}`, "hi", "fig-mono", "end");
+        label(svg, W, y + 4, `(${f(v)} − ${o})² = ${f((v - o) ** 2)}`, "hi", null, "end");
         return (v - o) ** 2;
       });
       return [by + 22 + d.places.length * rowH,
@@ -223,7 +223,7 @@
         });
         line(svg, X(0), yb, X(1), yb, "lo", 6, { "stroke-linecap": "round" });
         line(svg, X(0), yb, X(s), yb, "answer", 6, { "stroke-linecap": "round" });
-        label(svg, W, yb + 4, f(s), "hi", "fig-mono", "end");
+        label(svg, W, yb + 4, f(s), "hi", null, "end");
       });
       return [top + d.lead_time.length * rowH,
         `Move over a map: the window shows the fraction of wet pixels in the reference (o) and the answer (f). ` +
@@ -265,7 +265,7 @@
           dot(g, X(v), y + (k - (same - 1) / 2) * 9, 4, v > d.alarm ? "answer" : "plate", "answer");
         });
         line(g, X(o), y - 16, X(o), y + 16, "hi", 1.8);
-        [`${d.rank[i]} of ${m + 1}`, `${members.filter(v => v > d.alarm).length}/${m}`, f(d.crps[i])].forEach((t, j) => label(g, cols(j), y + 4, t, "hi", "fig-mono", "middle"));
+        [`${d.rank[i]} of ${m + 1}`, `${members.filter(v => v > d.alarm).length}/${m}`, f(d.crps[i])].forEach((t, j) => label(g, cols(j), y + 4, t, "hi", null, "middle"));
       });
       bold(svg, 0, hy + 14, "Rank histogram");
       label(svg, 0, hy + 30, "rank of the observation", "mid", "fig-small");
@@ -296,7 +296,7 @@
         const y = 24 + j * 22;
         label(svg, 0, y + 4, name);
         box(svg, L, y - 6, Xm(d.mae[j]) - L, 12, j ? "lo" : "answer", { rx: 2 });
-        label(svg, W, y + 4, `MAE ${f(d.mae[j], 3)}`, "hi", "fig-mono", "end");
+        label(svg, W, y + 4, `MAE ${f(d.mae[j], 3)}`, "hi", null, "end");
       });
       // the errors per question, paired
       const y0 = 88, rowH = 28, X = linear(0, Math.max(...d.reference, ...d.agent), L, R);
@@ -308,7 +308,7 @@
         line(svg, X(d.agent[i]), y, X(d.reference[i]), y, "lo", 2);
         dot(svg, X(d.reference[i]), y, 5, "plate", "mid");
         dot(svg, X(d.agent[i]), y, 5, "answer");
-        label(svg, W, y + 4, f(diff[i]), "hi", "fig-mono", "end");
+        label(svg, W, y + 4, f(diff[i]), "hi", null, "end");
       });
       // the differences on one axis, with their mean and its 95% interval
       const by = y0 + 40 + n * rowH, lo = Math.min(...diff, t.ci_lower) - 0.2, hi = Math.max(0, ...diff, t.ci_upper) + 0.2;
@@ -323,7 +323,7 @@
       label(svg, (Xd(t.ci_lower) + Xd(t.ci_upper)) / 2, axis + 36, `mean ${f(t.mean)}, 95% interval ${f(t.ci_lower)} to ${f(t.ci_upper)}`, "hi", "fig-small", "middle");
       return [axis + 44,
         `The dots on the axis are the ${n} differences in error per question, the bracket the 95% interval of their mean. ` +
-        `The <b>Diebold-Mariano test</b> of <code>scores</code> takes them as a series: with ${n} questions its interval ` +
+        `The <b>Diebold-Mariano test</b> of scores takes them as a series: with ${n} questions its interval ` +
         `${t.ci_lower < 0 && t.ci_upper > 0 ? "still holds 0, so the agent is better here, but not yet surely so" : "leaves out 0"}. ` +
         `More questions narrow it.`];
     });
@@ -350,7 +350,7 @@
         line(svg, X(r[reader]), y, X(o), y, "answer", 1.5, { "stroke-dasharray": "3 2" });
         dot(svg, X(r[reader]), y, 5.5, "answer");
         sq.push((r[reader] - o) ** 2);
-        label(svg, W, y + 4, f(sq[sq.length - 1]), "hi", "fig-mono", "end");
+        label(svg, W, y + 4, f(sq[sq.length - 1]), "hi", null, "end");
       });
       return [H + 4,
         `The bar runs from how cautious to how bold readers take each word (5% to 95%), the tick is the mean; the square is what happened. ` +
@@ -390,105 +390,124 @@
         label(svg, 0, y + 4, who);
         box(svg, X(0), y - 7, X(100) - X(0), 14, "plate", { rx: 2, stroke: C("lo"), "stroke-width": 0.6 });
         box(svg, X(0), y - 7, X(v) - X(0), 14, j && v < d.below ? "bad" : "water", { rx: 2 });
-        label(svg, W, y + 4, `${v}%`, "hi", "fig-mono", "end");
+        label(svg, W, y + 4, `${v}%`, "hi", null, "end");
       });
       line(svg, X(d.below), y0 - 14, X(d.below), y0 + 38, "hi", 1, { "stroke-dasharray": "3 3" });
       label(svg, X(d.below), y0 + 52, `below ${d.below}% of laypeople: jargon`, "mid", "fig-small", "middle");
       return [y0 + 58,
-        `Point at or tab to an underlined term. <b>Red</b>: fewer than ${d.below}% of laypeople take it as hydrologists do, so <code>Jargon</code> fails the answer; ` +
+        `Point at or tab to an underlined term. <b>Red</b>: fewer than ${d.below}% of laypeople take it as hydrologists do, so Jargon fails the answer; ` +
         `<b>green</b>: a water term most laypeople read the same way. No reference answer is needed, so this check also runs on live answers.`];
     });
     const show = () => { marks.forEach(m => m.classList.toggle("fig-on", m.dataset.term === term)); redraw(); };
     show();
   }
 
-  // The steps of verify as a stack of plates, from the questions at the bottom to one
-  // Verification on top. The pointer or the arrow keys pick a plate; the plates above it lift and fade.
-  function steps(figure, d) {
-    const S = 17, GAP = 34, CX = 150, TOP = 120, W = 600;
-    const names = ["questions", "answers", "arrays", "metric", "Verification"], top = names.length - 1;
+  // How verify works, as a stack of plates from the questions up to one Verification: shapes, not
+  // numbers, since it is the same for every answer. Hover or the arrow keys pick a plate.
+  function steps(figure) {
+    const S = 10, U = 13, V = 5, GAP = 94, CX = 50, TOP = 4 * GAP + 20, W = 460;
+    const names = ["questions", "answers", "arrays", "metric", "Verification"];
     const texts = [
-      "A pydantic-evals <code>Dataset</code>: each case is a question as text, with its reference answer.",
-      "The agent answers every question; pydantic-evals runs it, once or several times (<code>repeat</code>). One answer is missing.",
-      "<code>verify</code> takes one field of every answer and reference answer, here the number itself, as two xarray arrays along <code>question</code> (and <code>run</code>). The missing answer is NaN (not a number).",
-      "Any metric of <code>scores</code> compares the two arrays, here <code>mae</code> and <code>rmse</code>; NaN is left out, and ratios are pooled over all questions.",
-      "The measures as an xarray Dataset, with <code>.missing</code>, <code>.to_frame()</code> and <code>.plot()</code>.",
+      "The questions as text, each with its reference answer.",
+      "The agent answers every question, once or several times.",
+      "verify puts the answers and the reference answers side by side, as two arrays.",
+      "A metric of scores compares the two.",
+      "The measures, in one result.",
     ];
+    const intro = "From the questions up to one Verification: pydantic-evals runs the questions, verify does the rest. Hover over a plate.";
     const P = (u, v, z) => [CX + (u - v) * 0.866 * S, TOP + (u + v) * 0.5 * S - z];
     const pts = (ring, z) => ring.map(([u, v]) => P(u, v, z).map(n => n.toFixed(1)).join(",")).join(" ");
-    const plate = [[-1.5, -1.5], [16.5, -1.5], [16.5, 6.5], [-1.5, 6.5]], y0 = P(-1.5, -1.5, top * GAP)[1] - 62;
-    let pick = top, ghost = names.map(() => 0);
-    const svg = el("svg", { role: "img", tabindex: "0", "aria-label": "verify as a stack of steps: the questions, the answers, the arrays, the metric and one Verification", viewBox: `0 ${y0} ${W} ${P(16.5, 6.5, 0)[1] + 20 - y0}` }, figure);
+    const plate = [[0, 0], [U, 0], [U, V], [0, V]];
+    const svg = el("svg", { role: "img", tabindex: "0", "aria-label": "verify as a stack of plates: the questions, the answers, the arrays, the metric and one Verification", viewBox: `0 0 ${W} ${P(U, V, 0)[1] + 12}` }, figure);
     svg.style.maxWidth = `${W}px`;
     const caption = tag("figcaption", { "aria-live": "polite" }, figure);
+    let pick = null;
 
-    // what a plate shows, at u along it (0 to 15) and v across it (0 to 5): shapes on the plate
-    // in g, and upright text along the plate in layer
-    function content(step, g, layer, z) {
-      const row = i => 0.55 + i * 1.3;
-      const T = (u, v, s, fill = "hi", size = 11, more = {}) => {
-        const [x, y] = P(u, v, z);
-        el("text", { x, y, "font-size": size, fill: C(fill), transform: `rotate(30 ${x.toFixed(1)} ${y.toFixed(1)})`, ...more }, layer, s);
-      };
-      const end = { "text-anchor": "end" }, mid = { "text-anchor": "middle" };
-      d.places.forEach((p, i) => {
-        const a = d.answer[i], e = a == null ? null : Math.abs(a - d.reference[i]);
-        if (step === 0) { T(0, row(i), `How deep at the ${p}?`); T(15, row(i), `${f(d.reference[i], 1)} m`, "mid", 11, end); }
-        if (step === 1) { T(0, row(i), p, "mid"); T(15, row(i), a == null ? "no answer" : `${f(a)} m`, a == null ? "mid" : "answer", 11, end); }
-        if (step === 2 || step === 3) T(0, row(i), p, "mid", 10);
-        if (step === 2) [[a, 6, "answer"], [d.reference[i], 10.6, "hi"]].forEach(([v, u, ink]) => {
-          el("rect", { x: u, y: row(i) - 0.85, width: 3.2, height: 1.1, rx: 0.15, fill: C("plate"), stroke: C(ink), "stroke-width": 0.06, "stroke-dasharray": v == null ? "0.2 0.15" : null }, g);
-          T(u + 1.6, row(i) - 0.05, v == null ? "NaN" : f(v), v == null ? "mid" : ink, 10, mid);
-        });
-        if (step === 3 && e == null) T(6, row(i), "NaN, left out", "mid", 10);
-        if (step === 3 && e != null) {
-          el("rect", { x: 6, y: row(i) - 0.6, width: Math.max(0.08, e * 25), height: 0.7, fill: C("answer") }, g);
-          T(6.4 + e * 25, row(i), f(e), "hi", 10);
-        }
-      });
-      if (step === 2) { T(7.6, -0.45, "fcst", "mid", 10, mid); T(12.2, -0.45, "obs", "mid", 10, mid); }
-      if (step === 3) T(0, -0.45, "|fcst − obs|", "mid", 10);
-      if (step === 4) [["mae", f(d.mae, 3)], ["rmse", f(d.rmse, 3)], ["missing", String(d.missing)]].forEach(([k, v], i) => {
-        T(2, 1 + i * 1.6, k, "mid", 13);
-        T(8, 1 + i * 1.6, v, "hi", 13, { "font-weight": 600 });
-      });
-    }
+    // what each plate holds, in its own coordinates: u along it (0 to U), v across it (0 to V); the
+    // same spot on the next plate is straight above, so a thread shows where each part goes
+    const cell = (g, u, v, ink, w = 1.1) => el("rect", { x: u, y: v - 0.35, width: w, height: 0.7, fill: C("plate"), stroke: C(ink), "stroke-width": 0.07 }, g);
+    const rule = (g, u0, u1, v, ink = "mid") => el("line", { x1: u0, y1: v, x2: u1, y2: v, stroke: C(ink), "stroke-width": 0.18, "stroke-linecap": "round" }, g);
+    const rows = [1, 2, 3, 4], runs = [1, 2.5, 4], REF = 10;
+    const answers = g => rows.forEach(v => runs.forEach(u => cell(g, u, v, "answer")));
+    const content = [
+      g => rows.forEach((v, q) => { rule(g, 1, 5 + (q % 2) * 2, v); rule(g, REF, REF + 1.1, v, "hi"); }),
+      answers,
+      g => { answers(g); rows.forEach(v => cell(g, REF, v, "hi")); },
+      g => {
+        rows.forEach(v => [1.55, REF + 0.55].forEach(u => el("path", { d: `M${u},${v} C${(u + 7) / 2},${v} ${(u + 7) / 2},2.5 7,2.5`, fill: "none", stroke: C("lo"), "stroke-width": 0.08 }, g)));
+        el("circle", { cx: 7, cy: 2.5, r: 0.55, fill: C("answer") }, g);
+      },
+      g => [6.5, 9, 4.5].forEach((w, i) => cell(g, 1, 1.2 + i * 1.3, "answer", w)),
+    ];
+    // [from plate, to plate, u, v, ink]: an answer into one array, the reference into the other, the metric up to the result
+    const threads = [[0, 2, 1.55, 1, "answer"], [0, 2, REF + 0.55, 1, "hi"], [3, 4, 7, 2.5, "answer"]];
 
     function draw() {
       svg.replaceChildren();
       names.forEach((name, i) => {
-        const z = i * GAP + ghost[i] * 20, on = i === pick;
-        const g = el("g", { opacity: (1 - 0.8 * ghost[i]).toFixed(2) }, svg);
-        const fill = ghost[i] > 0.5 ? "none" : C(i === top ? "accent" : "plate");
-        el("polygon", { points: pts(plate, z - 4), fill, stroke: C("lo"), "stroke-width": 0.9 }, g);
-        el("polygon", { points: pts(plate, z), fill, stroke: C(on ? "mid" : "lo"), "stroke-width": 0.9 }, g);
-        if (on) content(i, el("g", { transform: `matrix(${0.866 * S},${0.5 * S},${-0.866 * S},${0.5 * S},${CX},${TOP - z})` }, g), g, z);
-        const [lx, ly] = P(16.5, -1.5, z);
-        el("text", { x: lx + 14, y: ly + 4, fill: C(on ? "hi" : "mid"), "font-weight": on ? 600 : null }, g, name);
+        const z = i * GAP, on = i === pick;
+        const g = el("g", {}, svg);
+        el("polygon", { points: pts(plate, z - 3), fill: C("plate"), stroke: C("lo"), "stroke-width": 0.9 }, g);
+        el("polygon", { points: pts(plate, z), fill: C(i === 4 ? "accent" : "plate"), stroke: C(on ? "hi" : "lo"), "stroke-width": on ? 1.4 : 0.9 }, g);
+        content[i](el("g", { transform: `matrix(${0.866 * S},${0.5 * S},${-0.866 * S},${0.5 * S},${CX},${TOP - z})` }, g));
+        const [lx, ly] = P(U, 0, z);
+        el("text", { x: lx + 14, y: ly + 4, fill: C(on ? "hi" : "mid") }, g, name);
+        g.addEventListener("pointerenter", () => choose(i));
       });
-      // the call: from the questions up to one Verification
-      const [x0, yb] = P(-1.5, 6.5, 0), a = x0 - 22, ya = y0 + 40;
-      el("path", { d: `M${a},${yb} V${ya} M${a - 3},${ya + 6} L${a},${ya} L${a + 3},${ya + 6}`, fill: "none", stroke: C("mid"), "stroke-width": 0.9 }, svg);
-      label(svg, a - 6, ya - 8, "verify(None, mae, rmse).on(report)", "hi", "fig-mono");
-      caption.innerHTML = `<b>${names[pick]}</b>: ${texts[pick]}`;
+      // the threads over all plates, with a dot where they start and land
+      threads.forEach(([a, b, u, v, ink]) => {
+        const [x, y0] = P(u, v, a * GAP), y1 = P(u, v, b * GAP)[1];
+        el("line", { x1: x, y1: y0, x2: x, y2: y1, stroke: C(ink), "stroke-width": 0.9, "pointer-events": "none" }, svg);
+        [y0, y1].forEach(y => el("circle", { cx: x, cy: y, r: 2, fill: C(ink), "pointer-events": "none" }, svg));
+      });
+      // who does which steps, beside the names: pydantic-evals the first two plates, verify the other three
+      const x = P(U, 0, 0)[0] + 110;
+      [["pydantic-evals", 0, 1], ["verify", 2, 4]].forEach(([who, a, b]) => {
+        const y0 = P(U, 0, a * GAP)[1] + 12, y1 = P(U, 0, b * GAP)[1] - 8;
+        el("path", { d: `M${x - 5},${y0} H${x} V${y1} H${x - 5}`, fill: "none", stroke: C("mid"), "stroke-width": 0.9 }, svg);
+        label(svg, x + 8, (y0 + y1) / 2 + 4, who, "mid", "fig-small");
+      });
+      caption.innerHTML = pick == null ? intro : `<b>${names[pick]}</b>: ${texts[pick]}`;
     }
-    const lift = animation(() => {
-      ghost = ghost.map((g, i) => g + ((i > pick ? 1 : 0) - g) * 0.2);
-      draw();
-      return ghost.some((g, i) => Math.abs((i > pick ? 1 : 0) - g) > 0.01);
-    });
-    const choose = next => { next = Math.min(top, Math.max(0, next)); if (next !== pick) { pick = next; lift(); } };
-    const corner = P(16.5, -1.5, 0)[1];
-    svg.addEventListener("pointermove", e => choose(Math.round((corner - at(svg, e).y) / GAP)));
-    svg.addEventListener("pointerleave", () => choose(top));
+    const choose = i => { if (i !== pick) { pick = i; draw(); } };
+    svg.addEventListener("pointerleave", () => choose(null));
     svg.addEventListener("keydown", e => {
       const step = { ArrowDown: -1, ArrowUp: 1 }[e.key];
-      if (step) { e.preventDefault(); choose(pick + step); }
+      if (step) { e.preventDefault(); choose(Math.min(4, Math.max(0, (pick ?? (step > 0 ? -1 : 5)) + step))); }
     });
     draw();
   }
 
-  const KINDS = { errors, contingency, fss, ensemble, compare, words, jargon, steps };
+  // The four places of an evaluation, like a periodic table: what the answer is held against (a row)
+  // and how (a column). Each place shows its question; a place without examples is empty.
+  function quadrants(figure, d) {
+    const intro = "Every evaluation has a place here: what the answer is held against, a <b>reference</b> answer or " +
+      "<b>requirements</b>, and how, <b>computed</b> the same way every time or <b>judged</b>. Hover over a place; click to open it.";
+    const grid = tag("div", { class: "fig-quadrants" }, figure);
+    const caption = tag("figcaption", { "aria-live": "polite" }, figure);
+    tag("span", {}, grid);
+    const heads = d.how.map(h => tag("span", { class: "fig-axis fig-how" }, grid, h));
+    const rows = [];
+    d.cells.forEach((c, i) => {
+      const r = Math.floor(i / 2), k = i % 2;
+      if (k === 0) rows.push(tag("span", { class: "fig-axis fig-against" }, grid, d.against[r]));
+      const a = tag("a", { class: `fig-cell${c.empty ? " fig-empty" : ""}`, href: c.href }, grid);
+      tag("span", { class: "fig-question" }, a, c.question);
+      if (c.empty) tag("span", { class: "fig-status" }, a, "empty");
+      const show = on => {
+        a.classList.toggle("fig-on", on);
+        rows[r].classList.toggle("fig-on", on);
+        heads[k].classList.toggle("fig-on", on);
+        grid.classList.toggle("fig-focus", on);
+        caption.innerHTML = on ? `<b>${d.against[r]}, ${d.how[k].toLowerCase()}.</b> ${c.about}` : intro;
+      };
+      ["pointerenter", "focus"].forEach(e => a.addEventListener(e, () => show(true)));
+      ["pointerleave", "blur"].forEach(e => a.addEventListener(e, () => show(false)));
+    });
+    caption.innerHTML = intro;
+  }
+
+  const KINDS = { quadrants, errors, contingency, fss, ensemble, compare, words, jargon, steps };
 
   function mount(figure) {
     if (figure.dataset.mounted) return;
