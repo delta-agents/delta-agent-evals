@@ -109,14 +109,14 @@
         errs.push([i, e]);
         line(g, X(ref), y, X(a), y, "answer", 2);
         dot(g, X(a), y, 5, e <= x + 1e-9 ? "answer" : "plate", "answer");
-        label(g, W, y + 4, f(e), "hi", "fig-mono", "end");
+        label(g, W, y + 4, f(e), "hi", null, "end");
       });
       const term = ([i, e], s) => (i === hover ? `<b>${s(e)}</b>` : s(e)), k = errs.length;
       return [H + 4,
         `<b>MAE</b> = (${errs.map(r => term(r, f)).join(" + ")}) / ${k} = <b>${f(d.mae, 3)}</b> m. ` +
         `<b>RMSE</b> = √((${errs.map(r => term(r, e => `${f(e)}²`)).join(" + ")}) / ${k}) = <b>${f(d.rmse, 3)}</b> m. ` +
         `<b>Within ± ${x} m</b>: <b>${f(d.within[d.thresholds.indexOf(x)], 0)}%</b> of the answers. ` +
-        `The question without an answer is NaN (not a number), left out of every measure and counted in <code>missing</code>.`];
+        `The question without an answer is NaN (not a number), left out of every measure and counted in missing.`];
     }, p => (p.y > top && p.y < top + n * rowH ? Math.floor((p.y - top) / rowH) : null));
   }
 
@@ -160,7 +160,7 @@
       formulas.forEach(([short, key, words, top, bottom], i) => {
         const y = fy + i * 40, g = el("g", { opacity: (cell && !uses(i).includes(cell)) || (used && hover !== i) ? 0.3 : 1 }, svg);
         el("text", { x: fx, y: y + 12, fill: C("hi") }, g).innerHTML = `<tspan font-weight="600">${short}</tspan> = ${words}`;
-        label(g, fx, y + 29, `= ${ratio(top, bottom)} = ${f(d.measures[key])}`, "mid", "fig-mono");
+        label(g, fx, y + 29, `= ${ratio(top, bottom)} = ${f(d.measures[key])}`, "mid");
         regions.push({ id: i, x: fx, y, w: W - fx, h: 36 });
       });
       // the Brier score of the probabilities
@@ -174,7 +174,7 @@
         box(svg, X(o) - 4, y - 4, 8, 8, "hi");
         line(svg, X(v), y, X(o), y, "answer", 2);
         dot(svg, X(v), y, 5, "answer");
-        label(svg, W, y + 4, `(${f(v)} − ${o})² = ${f((v - o) ** 2)}`, "hi", "fig-mono", "end");
+        label(svg, W, y + 4, `(${f(v)} − ${o})² = ${f((v - o) ** 2)}`, "hi", null, "end");
         return (v - o) ** 2;
       });
       return [by + 22 + d.places.length * rowH,
@@ -223,7 +223,7 @@
         });
         line(svg, X(0), yb, X(1), yb, "lo", 6, { "stroke-linecap": "round" });
         line(svg, X(0), yb, X(s), yb, "answer", 6, { "stroke-linecap": "round" });
-        label(svg, W, yb + 4, f(s), "hi", "fig-mono", "end");
+        label(svg, W, yb + 4, f(s), "hi", null, "end");
       });
       return [top + d.lead_time.length * rowH,
         `Move over a map: the window shows the fraction of wet pixels in the reference (o) and the answer (f). ` +
@@ -265,7 +265,7 @@
           dot(g, X(v), y + (k - (same - 1) / 2) * 9, 4, v > d.alarm ? "answer" : "plate", "answer");
         });
         line(g, X(o), y - 16, X(o), y + 16, "hi", 1.8);
-        [`${d.rank[i]} of ${m + 1}`, `${members.filter(v => v > d.alarm).length}/${m}`, f(d.crps[i])].forEach((t, j) => label(g, cols(j), y + 4, t, "hi", "fig-mono", "middle"));
+        [`${d.rank[i]} of ${m + 1}`, `${members.filter(v => v > d.alarm).length}/${m}`, f(d.crps[i])].forEach((t, j) => label(g, cols(j), y + 4, t, "hi", null, "middle"));
       });
       bold(svg, 0, hy + 14, "Rank histogram");
       label(svg, 0, hy + 30, "rank of the observation", "mid", "fig-small");
@@ -296,7 +296,7 @@
         const y = 24 + j * 22;
         label(svg, 0, y + 4, name);
         box(svg, L, y - 6, Xm(d.mae[j]) - L, 12, j ? "lo" : "answer", { rx: 2 });
-        label(svg, W, y + 4, `MAE ${f(d.mae[j], 3)}`, "hi", "fig-mono", "end");
+        label(svg, W, y + 4, `MAE ${f(d.mae[j], 3)}`, "hi", null, "end");
       });
       // the errors per question, paired
       const y0 = 88, rowH = 28, X = linear(0, Math.max(...d.reference, ...d.agent), L, R);
@@ -308,7 +308,7 @@
         line(svg, X(d.agent[i]), y, X(d.reference[i]), y, "lo", 2);
         dot(svg, X(d.reference[i]), y, 5, "plate", "mid");
         dot(svg, X(d.agent[i]), y, 5, "answer");
-        label(svg, W, y + 4, f(diff[i]), "hi", "fig-mono", "end");
+        label(svg, W, y + 4, f(diff[i]), "hi", null, "end");
       });
       // the differences on one axis, with their mean and its 95% interval
       const by = y0 + 40 + n * rowH, lo = Math.min(...diff, t.ci_lower) - 0.2, hi = Math.max(0, ...diff, t.ci_upper) + 0.2;
@@ -323,7 +323,7 @@
       label(svg, (Xd(t.ci_lower) + Xd(t.ci_upper)) / 2, axis + 36, `mean ${f(t.mean)}, 95% interval ${f(t.ci_lower)} to ${f(t.ci_upper)}`, "hi", "fig-small", "middle");
       return [axis + 44,
         `The dots on the axis are the ${n} differences in error per question, the bracket the 95% interval of their mean. ` +
-        `The <b>Diebold-Mariano test</b> of <code>scores</code> takes them as a series: with ${n} questions its interval ` +
+        `The <b>Diebold-Mariano test</b> of scores takes them as a series: with ${n} questions its interval ` +
         `${t.ci_lower < 0 && t.ci_upper > 0 ? "still holds 0, so the agent is better here, but not yet surely so" : "leaves out 0"}. ` +
         `More questions narrow it.`];
     });
@@ -350,7 +350,7 @@
         line(svg, X(r[reader]), y, X(o), y, "answer", 1.5, { "stroke-dasharray": "3 2" });
         dot(svg, X(r[reader]), y, 5.5, "answer");
         sq.push((r[reader] - o) ** 2);
-        label(svg, W, y + 4, f(sq[sq.length - 1]), "hi", "fig-mono", "end");
+        label(svg, W, y + 4, f(sq[sq.length - 1]), "hi", null, "end");
       });
       return [H + 4,
         `The bar runs from how cautious to how bold readers take each word (5% to 95%), the tick is the mean; the square is what happened. ` +
@@ -390,12 +390,12 @@
         label(svg, 0, y + 4, who);
         box(svg, X(0), y - 7, X(100) - X(0), 14, "plate", { rx: 2, stroke: C("lo"), "stroke-width": 0.6 });
         box(svg, X(0), y - 7, X(v) - X(0), 14, j && v < d.below ? "bad" : "water", { rx: 2 });
-        label(svg, W, y + 4, `${v}%`, "hi", "fig-mono", "end");
+        label(svg, W, y + 4, `${v}%`, "hi", null, "end");
       });
       line(svg, X(d.below), y0 - 14, X(d.below), y0 + 38, "hi", 1, { "stroke-dasharray": "3 3" });
       label(svg, X(d.below), y0 + 52, `below ${d.below}% of laypeople: jargon`, "mid", "fig-small", "middle");
       return [y0 + 58,
-        `Point at or tab to an underlined term. <b>Red</b>: fewer than ${d.below}% of laypeople take it as hydrologists do, so <code>Jargon</code> fails the answer; ` +
+        `Point at or tab to an underlined term. <b>Red</b>: fewer than ${d.below}% of laypeople take it as hydrologists do, so Jargon fails the answer; ` +
         `<b>green</b>: a water term most laypeople read the same way. No reference answer is needed, so this check also runs on live answers.`];
     });
     const show = () => { marks.forEach(m => m.classList.toggle("fig-on", m.dataset.term === term)); redraw(); };
@@ -410,11 +410,11 @@
     const texts = [
       "The questions as text, each with its reference answer.",
       "The agent answers every question, once or several times.",
-      "<code>verify</code> puts the answers and the reference answers side by side, as two arrays.",
-      "A metric of <code>scores</code> compares the two.",
+      "verify puts the answers and the reference answers side by side, as two arrays.",
+      "A metric of scores compares the two.",
       "The measures, in one result.",
     ];
-    const intro = "From the questions up to one <code>Verification</code>: pydantic-evals runs the questions, <code>verify</code> does the rest. Hover over a plate.";
+    const intro = "From the questions up to one Verification: pydantic-evals runs the questions, verify does the rest. Hover over a plate.";
     const P = (u, v, z) => [CX + (u - v) * 0.866 * S, TOP + (u + v) * 0.5 * S - z];
     const pts = (ring, z) => ring.map(([u, v]) => P(u, v, z).map(n => n.toFixed(1)).join(",")).join(" ");
     const plate = [[0, 0], [U, 0], [U, V], [0, V]];

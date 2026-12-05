@@ -35,13 +35,13 @@
   overflow: visible;
   font-family: var(--md-text-font-family, system-ui), system-ui, sans-serif;
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   touch-action: pan-y;
   user-select: none;
 }
 
 .md-typeset figure.fig .fig-small { font-size: 11px; }
 .md-typeset figure.fig .fig-big { font-size: 15px; font-weight: 600; }
-.md-typeset figure.fig .fig-mono { font-family: var(--md-code-font-family, ui-monospace), monospace; font-size: 11.5px; }
 
 .md-typeset figure.fig figcaption {
   margin: 0.6rem 0 0;
