@@ -186,6 +186,8 @@ def verdicts() -> dict:
         "judge": [j for _, j in m["PAIRS"].values()],
         "pod": float(m["table"]["probability_of_detection"]),
         "far": float(m["table"]["false_alarm_ratio"]),
+        "accuracy": float(m["agreement"]["accuracy"]),
+        "kappa": float(m["agreement"]["cohens_kappa"]),
     }
 
 

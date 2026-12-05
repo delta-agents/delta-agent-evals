@@ -3,7 +3,8 @@
 Use case: a judge decides whether an agent's answer after a dike breach means the same as the
 reference answer. Before it takes the expert's place, its verdicts on six answers are verified
 against the expert's. The judge passes as many answers as the expert, yet it misses an answer that
-says the opposite in nearly the same words, and fails one that says the same in other words.
+says the opposite in nearly the same words, and fails one that says the same in other words. It
+agrees with the expert on four of six answers, where chance alone gives three (Cohen's kappa).
 """
 
 from pydantic import BaseModel
@@ -50,3 +51,4 @@ async def judge(text: str) -> Verdict:
 
 report = dataset.evaluate_sync(judge, progress=False)
 table = verify("differs", contingency).on(report)
+agreement = verify("differs", contingency, measures=("accuracy", "cohens_kappa")).on(report)

@@ -493,7 +493,8 @@
     });
     tag("figcaption", {}, figure).innerHTML =
       `The judge catches <b>${f(d.pod * 100, 0)}%</b> of the answers that say something else; ` +
-      `<b>${f(d.far * 100, 0)}%</b> of the answers it fails say the same.`;
+      `<b>${f(d.far * 100, 0)}%</b> of the answers it fails say the same. It agrees with the expert on ` +
+      `<b>${f(d.accuracy * 100, 0)}%</b> of the answers; beyond chance, Cohen's kappa is <b>${f(d.kappa)}</b>.`;
   }
 
   // The four places of an evaluation, like a periodic table: what the answer is held against (a row)

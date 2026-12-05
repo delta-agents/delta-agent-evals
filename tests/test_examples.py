@@ -145,6 +145,10 @@ def test_judging_the_judge():
     assert float(table.false_alarm_ratio) == pytest.approx(1 / 3)
     # the judge fails as many answers as the expert, (2 + 1) / (2 + 1): the count hides both errors
     assert float(table.frequency_bias) == 1.0
+    # agreement on 4 of 6; by chance (3/6)(3/6) + (3/6)(3/6) = 1/2, so kappa = (2/3 - 1/2) / (1 - 1/2) = 1/3
+    agreement = judging_the_judge.agreement.data
+    assert float(agreement.accuracy) == pytest.approx(2 / 3)
+    assert float(agreement.cohens_kappa) == pytest.approx(1 / 3)
 
 
 def test_the_four_places_of_the_docs():
