@@ -19,11 +19,24 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 from pydantic_evals.evaluators.report_evaluator import ReportEvaluator, ReportEvaluatorContext
-from pydantic_evals.reporting import EvaluationReport
+from pydantic_evals.reporting import EvaluationReport, ReportCase
 from pydantic_evals.reporting.analyses import ReportAnalysis, ScalarResult, TableResult
 
+
+class evaluator(str):
+    """The result of an evaluator in each case, by its name: `evaluator("Jargon")`.
+
+    A pass is 1 and a fail 0, a score its number; a case without the result, such as a failed run
+    or a failed evaluator, is NaN. Its reference is the requirement, 1 (a pass or a full score)
+    unless `reference` says otherwise.
+    """
+
+
 Field = str | Callable[[Any], Any] | None
-"""A dotted path into the answer (`"answer.max_depth_m"`), a function of the answer, or None for the answer itself."""
+"""A dotted path into the answer (`"answer.max_depth_m"`), a function of the answer, `evaluator(name)`,
+or None for the answer itself."""
+Reference = Field | float
+"""A field of the reference answer, or one number for every question, such as a requirement."""
 
 
 def _value(answer: Any, path: Field) -> xr.DataArray:
@@ -43,19 +56,38 @@ def _value(answer: Any, path: Field) -> xr.DataArray:
     return xr.DataArray(np.nan if answer is None else float(answer))
 
 
-def answers(report: EvaluationReport, path: Field, reference: Field = None) -> tuple[xr.DataArray, xr.DataArray, int]:
+def _result(case: Any, name: str) -> Any:
+    """The value of an evaluator's assertion or score in one case; None for a failed run or evaluator."""
+    found = {**case.scores, **case.assertions}.get(name) if isinstance(case, ReportCase) else None
+    return found and found.value
+
+
+def answers(
+    report: EvaluationReport, path: Field, reference: Reference = None
+) -> tuple[xr.DataArray, xr.DataArray, int]:
     """The answers as `(question, run, ...)`, the references as `(question, ...)`, and the number of runs without an answer.
 
-    `reference` is the path into the reference answer when it differs from `path`. Repeated runs
-    (`evaluate(repeat=N)`) share a question; a failed run is NaN.
+    `reference` is the path into the reference answer when it differs from `path`, or one number for
+    every question, such as a requirement. Repeated runs (`evaluate(repeat=N)`) share a question; a
+    failed run is NaN.
     """
+    judged = isinstance(path, evaluator)
+    if reference is None and judged:
+        reference = 1.0
     runs: dict[str, list[Any]] = defaultdict(list)
     for c in [*report.cases, *report.failures]:
         runs[c.source_case_name or c.name].append(c)
     fcst, obs = [], []
     for cases in runs.values():
-        ref = _value(cases[0].expected_output, path if reference is None else reference)
-        out = [_value(getattr(c, "output", None), path).broadcast_like(ref) for c in cases]
+        ref = (
+            xr.DataArray(float(reference))
+            if isinstance(reference, int | float)
+            else _value(cases[0].expected_output, path if reference is None else reference)
+        )
+        out = [
+            (_value(_result(c, path), None) if judged else _value(getattr(c, "output", None), path)).broadcast_like(ref)
+            for c in cases
+        ]
         fcst.append(xr.concat(xr.broadcast(*out), dim=pd.RangeIndex(len(out), name="run")))
         obs.append(ref)
     questions = pd.Index(list(runs), name="question")
@@ -119,7 +151,7 @@ class Verify(ReportEvaluator):
     field: Field
     metrics: tuple[Callable[..., Any], ...]
     options: dict[str, Any] = field(default_factory=dict)
-    reference: Field = None
+    reference: Reference = None
 
     def on(self, *reports: EvaluationReport, **named: EvaluationReport) -> Verification:
         """Verify one report, or several side by side along an `agent` dimension (named, or by report name)."""
@@ -164,10 +196,12 @@ def _dataset(result: xr.DataArray | xr.Dataset, metric: Callable[..., Any]) -> x
     return result if isinstance(result, xr.Dataset) else result.to_dataset(name=_name(metric))
 
 
-def verify(field: Field, *metrics: Callable[..., Any], reference: Field = None, **options: Any) -> Verify:
+def verify(field: Field, *metrics: Callable[..., Any], reference: Reference = None, **options: Any) -> Verify:
     """Verify one field of the answers with any `scores` metrics.
 
     `verify("max_depth_m", mae, rmse).on(report)`; options go to every metric, and an option given
     as `each(...)` is swept. Use it as a report evaluator too: `report_evaluators=[verify(...)]`.
+    The share of passes of an evaluator, over all questions and runs:
+    `verify(evaluator("Jargon"), percent_within_x, threshold=0)`.
     """
     return Verify(field, metrics, options, reference)

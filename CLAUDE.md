@@ -48,7 +48,7 @@ Run the lint and the tests before every commit. Commit with a DCO sign-off (`git
 
 | Path | Role |
 |---|---|
-| `src/delta_agent_evals/verify.py` | `answers` (a report as `(question, run, ...)` arrays), `verify`, `each`, `Verification` (with `.to_frame`, `.plot`) |
+| `src/delta_agent_evals/verify.py` | `answers` (a report as `(question, run, ...)` arrays), `verify`, `each`, `evaluator` (the result of an evaluator as field), `Verification` (with `.to_frame`, `.plot`) |
 | `src/delta_agent_evals/jargon.py` | `WATER_TERMS` and the `Jargon` evaluator: water terms most laypeople misread (Venhuizen et al. 2019) |
 | `src/delta_agent_evals/measures.py` | `contingency`: the measures of one contingency table of `scores` as one `metric(fcst, obs)` |
 | `src/delta_agent_evals/answer_types.py` | Answers with dimensions: `Grid`, `Ensemble`, `Series` |

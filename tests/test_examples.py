@@ -115,6 +115,8 @@ def test_plain_language():
     # "downstream" (58%) passes, and "river" inside "river basin" is not counted twice
     assert [r.split(":")[0] for r in flagged["hydrologist"]] == ['"discharge"', '"river basin"', '"groundwater"']
     assert flagged["plain"] == []
+    # hydrologist: 0 of 3 answers pass; plain: 3 of 3, so 0% and 100%
+    assert plain_language.plain_answers["percent_within_x"].values.tolist() == [0.0, 100.0]
 
 
 def test_water_terms_in_the_docs_match():
