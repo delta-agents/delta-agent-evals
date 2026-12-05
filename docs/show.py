@@ -139,6 +139,9 @@ def seeds() -> dict:
         "bins": m["bins"]["rank_histogram"].values,
         "expected": [0.05, 0.45, 0.45, 0.05],
         "quantile": {p: float(v["quantile_score"]) for p, v in m["quantiles"].items()},
+        "accuracy": float(m["expert"]["statistical_accuracy"]),
+        "information": float(m["expert"]["information_score"]),
+        "weight": float(m["expert"]["classical_model_weight"]),
     }
 
 

@@ -289,11 +289,11 @@
   // Seed questions: per question the agent's 5th to 95th percentile with its 50th, the measured value,
   // and how often it falls in each of the four bins against how often it should.
   function seeds(figure, d) {
-    const n = d.years.length, top = 30, rowH = 22, names = ["below 5th", "5th to 50th", "50th to 95th", "above 95th"];
+    const n = d.years.length, top = 30, rowH = 22, bh = 90, names = ["below 5th", "5th to 50th", "50th to 95th", "above 95th"];
     panel(figure, "The percentiles and the measured value of each seed question, and the share in each bin", (svg, W) => {
-      const wide = W >= 620, L = 44, R = wide ? W * 0.55 : W - 8, all = [...d.measured, ...d.answers.flat()];
-      const lo = Math.floor(Math.min(...all)), hi = Math.ceil(Math.max(...all)), X = linear(lo, hi, L, R);
-      ticks(svg, X, Array.from({ length: hi - lo + 1 }, (_, k) => lo + k), top - 4, top + n * rowH, t => `${t} m`);
+      const L = 44, R = W - 8, all = [...d.measured, ...d.answers.flat()];
+      const lo = Math.floor(Math.min(...all) * 2) / 2, hi = Math.ceil(Math.max(...all) * 2) / 2, X = linear(lo, hi, L, R);
+      ticks(svg, X, Array.from({ length: Math.floor(hi) - Math.ceil(lo) + 1 }, (_, k) => Math.ceil(lo) + k), top - 4, top + n * rowH, t => `${t} m`);
       d.years.forEach((year, i) => {
         const y = top + i * rowH + rowH / 2, [p05, p50, p95] = d.answers[i], o = d.measured[i], out = o < p05 || o > p95;
         label(svg, 0, y + 4, String(year), "mid", "fig-small");
@@ -301,18 +301,21 @@
         line(svg, X(p50), y - 6, X(p50), y + 6, "answer", 1.5);
         dot(svg, X(o), y, 3.5, out ? "bad" : "hi");
       });
-      const bx = wide ? R + 40 : L, by = wide ? top : top + n * rowH + 40, bw = Math.min(64, ((wide ? W : R) - bx) / 4), bh = 120;
-      bold(svg, bx, by - 14, "Share of the questions");
+      // the share of the questions in each bin, under the rows and as wide as them
+      const by = top + n * rowH + 58, bw = Math.min(84, (R - L) / 4), most = Math.max(...d.bins, ...d.expected), Y = v => by + bh - (v / most) * bh;
+      bold(svg, 0, by - 24, "Share of the questions in each bin");
+      line(svg, L, by + bh, L + 4 * bw, by + bh, "lo");
       d.bins.forEach((v, j) => {
-        const x = bx + j * bw, y = Y => by + bh - Y * bh;
-        box(svg, x + 6, y(v), bw - 12, Math.max(v * bh, 0.8), "answer");
-        line(svg, x + 2, y(d.expected[j]), x + bw - 2, y(d.expected[j]), "hi", 1.2, { "stroke-dasharray": "3 2" });
-        label(svg, x + bw / 2, by + bh + 14, names[j], "mid", "fig-small", "middle");
+        const x = L + j * bw;
+        box(svg, x + 14, Y(v), bw - 28, by + bh - Y(v), "answer");
+        line(svg, x + 8, Y(d.expected[j]), x + bw - 8, Y(d.expected[j]), "hi", 1.2, { "stroke-dasharray": "3 2" });
+        if (v > 0) label(svg, x + bw / 2, Y(v) - 6, `${f(v * 100, 0)}%`, "hi", "fig-small", "middle");
+        label(svg, x + bw / 2, by + bh + 16, names[j], "mid", "fig-small", "middle");
       });
-      const height = Math.max(top + n * rowH, by + bh + 24);
-      return [height,
+      return [by + bh + 26,
         `Each bar runs from the agent's 5th to its 95th percentile, with a tick at the 50th; the dot is the measured level, ` +
-        `red outside the bar. The dashes mark how often the measured level should fall in each bin. ` +
+        `red outside the bar. Below, the share of the questions in each bin; the dashes mark how often it should be: ${d.expected.map(v => f(v * 100, 0)).join(", ")}%. ` +
+        `Statistical accuracy <b>${f(d.accuracy, 3)}</b>, information <b>${f(d.information, 3)}</b>, weight <b>${f(d.weight, 3)}</b>. ` +
         `Quantile score of the 5th, 50th and 95th percentile: <b>${f(d.quantile[5], 3)}</b>, <b>${f(d.quantile[50], 3)}</b> and <b>${f(d.quantile[95], 3)}</b> m.`];
     });
   }
