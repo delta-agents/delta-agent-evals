@@ -103,6 +103,7 @@ fss["fss_2d"]  # per hour: 1.00, 0.75, 0.67 per 25 m pixel; 1.00, 0.92, 0.83 ove
 | [Yes or no](https://delta-agents.github.io/delta-agent-evals/reference/computed/yes-or-no/) | [yes_or_no.py](examples/yes_or_no.py) | Will it flood? |
 | [Maps](https://delta-agents.github.io/delta-agent-evals/reference/computed/maps/) | [spatial_fss.py](examples/spatial_fss.py) | Where is the water, every hour? |
 | [Ensembles](https://delta-agents.github.io/delta-agent-evals/reference/computed/ensembles/) | [ensembles.py](examples/ensembles.py) | What will the water level be? |
+| [Seed questions](https://delta-agents.github.io/delta-agent-evals/reference/computed/seed-questions/) | [seed_questions.py](examples/seed_questions.py) | Is the agent as sure as it should be? |
 | [Comparing agents](https://delta-agents.github.io/delta-agent-evals/comparing-agents/) | [comparing_agents.py](examples/comparing_agents.py) | Better than without tools? |
 | [Probability words](https://delta-agents.github.io/delta-agent-evals/reference/computed/probability-words/) | [probability_words.py](examples/probability_words.py) | How likely is it to flood? |
 | [Judging the judge](https://delta-agents.github.io/delta-agent-evals/reference/judged/judging-the-judge/) | [judging_the_judge.py](examples/judging_the_judge.py) | Can the judge take the expert's place? |

@@ -12,6 +12,7 @@ import numpy as np
 import plain_language
 import probability_words
 import pytest
+import seed_questions
 import spatial_fss
 import yes_or_no
 
@@ -74,6 +75,17 @@ def test_ensembles():
     assert int(brier.missing) == 1 and values(brier, "brier_score_for_ensemble") == pytest.approx([(1 / 6 + 0) / 2])
     # members below the observation: 2, 3, 0 -> ranks 3, 4, 1 of 5
     assert values(ensembles.ranks, "rank_histogram") == pytest.approx([1 / 3, 0, 1 / 3, 1 / 3, 0])
+
+
+def test_seed_questions():
+    # measured minus the 50th percentile: 0.5, 0.6, 0.4 above the 95th (+0.3); 0.1, 0.2, 0.1, 0.2, 0.1
+    # between the 50th and 95th; -0.1, -0.2 between the 5th and 50th; none below the 5th (-0.3)
+    assert values(seed_questions.bins, "rank_histogram") == pytest.approx([0, 0.2, 0.5, 0.3])
+    # quantile score of level a: a (y - q) when y >= q, else (1 - a) (q - y); per percentile the mean of ten
+    # 5th: 0.05 * sum(d + 0.3) = 0.05 * (1.9 + 3); 50th: 0.5 * sum|d| = 0.5 * 2.5
+    # 95th: 0.95 * (0.2 + 0.3 + 0.1) above it, 0.05 * (0.2 + 0.1 + 0.2 + 0.1 + 0.2 + 0.4 + 0.5) below it
+    found = [float(seed_questions.quantiles[p]["quantile_score"]) for p in (5, 50, 95)]
+    assert found == pytest.approx([0.0245, 0.125, 0.0655])
 
 
 def test_comparing_agents():

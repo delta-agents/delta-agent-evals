@@ -286,6 +286,37 @@
     });
   }
 
+  // Seed questions: per question the agent's 5th to 95th percentile with its 50th, the measured value,
+  // and how often it falls in each of the four bins against how often it should.
+  function seeds(figure, d) {
+    const n = d.years.length, top = 30, rowH = 22, names = ["below 5th", "5th to 50th", "50th to 95th", "above 95th"];
+    panel(figure, "The percentiles and the measured value of each seed question, and the share in each bin", (svg, W) => {
+      const wide = W >= 620, L = 44, R = wide ? W * 0.55 : W - 8, all = [...d.measured, ...d.answers.flat()];
+      const lo = Math.floor(Math.min(...all)), hi = Math.ceil(Math.max(...all)), X = linear(lo, hi, L, R);
+      ticks(svg, X, Array.from({ length: hi - lo + 1 }, (_, k) => lo + k), top - 4, top + n * rowH, t => `${t} m`);
+      d.years.forEach((year, i) => {
+        const y = top + i * rowH + rowH / 2, [p05, p50, p95] = d.answers[i], o = d.measured[i], out = o < p05 || o > p95;
+        label(svg, 0, y + 4, String(year), "mid", "fig-small");
+        line(svg, X(p05), y, X(p95), y, "answer", 3, { "stroke-linecap": "round" });
+        line(svg, X(p50), y - 6, X(p50), y + 6, "answer", 1.5);
+        dot(svg, X(o), y, 3.5, out ? "bad" : "hi");
+      });
+      const bx = wide ? R + 40 : L, by = wide ? top : top + n * rowH + 40, bw = Math.min(64, ((wide ? W : R) - bx) / 4), bh = 120;
+      bold(svg, bx, by - 14, "Share of the questions");
+      d.bins.forEach((v, j) => {
+        const x = bx + j * bw, y = Y => by + bh - Y * bh;
+        box(svg, x + 6, y(v), bw - 12, Math.max(v * bh, 0.8), "answer");
+        line(svg, x + 2, y(d.expected[j]), x + bw - 2, y(d.expected[j]), "hi", 1.2, { "stroke-dasharray": "3 2" });
+        label(svg, x + bw / 2, by + bh + 14, names[j], "mid", "fig-small", "middle");
+      });
+      const height = Math.max(top + n * rowH, by + bh + 24);
+      return [height,
+        `Each bar runs from the agent's 5th to its 95th percentile, with a tick at the 50th; the dot is the measured level, ` +
+        `red outside the bar. The dashes mark how often the measured level should fall in each bin. ` +
+        `Quantile score of the 5th, 50th and 95th percentile: <b>${f(d.quantile[5], 3)}</b>, <b>${f(d.quantile[50], 3)}</b> and <b>${f(d.quantile[95], 3)}</b> m.`];
+    });
+  }
+
   // Comparing agents: the mean error of each agent, the errors per question side by side, and the
   // Diebold-Mariano test of scores on the differences: their mean and its 95% interval.
   function compare(figure, d) {
@@ -526,7 +557,7 @@
     caption.innerHTML = intro;
   }
 
-  const KINDS = { verdicts, quadrants, errors, contingency, fss, ensemble, compare, words, jargon, steps };
+  const KINDS = { verdicts, quadrants, errors, contingency, fss, ensemble, seeds, compare, words, jargon, steps };
 
   function mount(figure) {
     if (figure.dataset.mounted) return;

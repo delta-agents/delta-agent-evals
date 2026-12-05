@@ -130,6 +130,18 @@ def ensembles() -> dict:
     }
 
 
+def seeds() -> dict:
+    m = run("seed_questions")
+    return {
+        "years": list(m["MEASURED"]),
+        "measured": list(m["MEASURED"].values()),
+        "answers": list(m["ANSWERS"].values()),
+        "bins": m["bins"]["rank_histogram"].values,
+        "expected": [0.05, 0.45, 0.45, 0.05],
+        "quantile": {p: float(v["quantile_score"]) for p, v in m["quantiles"].items()},
+    }
+
+
 def compare() -> dict:
     m = run("comparing_agents")
     per_question = m["per_question"]["mae"]
@@ -221,6 +233,7 @@ FIGURES = {
     "contingency": yes_or_no,
     "fss": maps,
     "ensemble": ensembles,
+    "seeds": seeds,
     "compare": compare,
     "words": words,
     "jargon": jargon,
