@@ -118,3 +118,48 @@
 @media (max-width: 560px) {
   .md-typeset figure.fig .fig-answers { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* the four places of an evaluation (the figure on the Overview) */
+.md-typeset figure.fig .fig-quadrants {
+  display: grid;
+  grid-template-columns: 9rem repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.md-typeset figure.fig .fig-axis { font-size: 13px; color: var(--fig-mid); transition: color 0.15s; }
+.md-typeset figure.fig .fig-how { padding: 0 0 0.3rem 0.1rem; border-bottom: 1px solid var(--fig-lo); }
+.md-typeset figure.fig .fig-against { align-self: center; padding-right: 0.6rem; }
+.md-typeset figure.fig .fig-axis.fig-on { color: var(--fig-hi); }
+.md-typeset figure.fig .fig-how.fig-on { border-color: var(--fig-hi); }
+.md-typeset figure.fig .fig-quadrants + figcaption { min-height: 4.5em; }
+
+.md-typeset figure.fig a.fig-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.2rem;
+  min-height: 5.5rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--fig-lo);
+  border-radius: 4px;
+  background: var(--fig-plate);
+  color: var(--fig-hi);
+  text-decoration: none;
+  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+}
+
+.md-typeset figure.fig a.fig-cell.fig-empty { border-style: dashed; background: transparent; }
+.md-typeset figure.fig .fig-focus a.fig-cell { opacity: 0.45; }
+.md-typeset figure.fig .fig-focus a.fig-cell.fig-on { opacity: 1; background: var(--fig-accent); border-color: var(--fig-hi); }
+.md-typeset figure.fig a.fig-cell:focus-visible { outline: 2px solid var(--fig-answer); outline-offset: 2px; }
+.md-typeset figure.fig .fig-question { font-size: 15px; line-height: 1.35; }
+
+.md-typeset figure.fig .fig-status { font-size: 12px; color: var(--fig-mid); }
+
+@media (max-width: 560px) {
+  .md-typeset figure.fig .fig-quadrants { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .md-typeset figure.fig .fig-quadrants > span:first-child { display: none; }
+  .md-typeset figure.fig .fig-against { grid-column: 1 / -1; padding-top: 0.4rem; }
+  .md-typeset figure.fig .fig-quadrants + figcaption { min-height: 6em; }
+}

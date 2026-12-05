@@ -1,13 +1,35 @@
 # How it works
 
+## Four places
+
+Every evaluation of an answer has a place on the [Overview](index.md): against a reference answer
+or against requirements, which need no reference answer and so also run on live traffic; computed,
+the same result every time, or judged by a language model, an expert or a reader.
+
+The places differ in how one answer is evaluated; the counting over questions, runs and agents is
+the same in each. `verify` compares the answers with their references, and with `evaluator(name)` it
+counts the result of any pydantic-evals evaluator, such as `Jargon` or a judge, against the
+requirement that it passes:
+
+```python
+verify(evaluator("Jargon"), percent_within_x, threshold=0).on(report)  # the share of plain answers
+```
+
+## The steps of verify
+
 pydantic-evals runs the questions; `verify` turns the answers into arrays; a metric of `scores` scores
 them. For the words of forecast verification behind each score, see [In verification terms](verification-terms.md).
+
+```python exec="on" html="true"
+--8<-- "docs/show.py"
+print(figure("steps"))
+```
 
 ```python
 verify(field, *metrics, reference=None, **options).on(report)
 ```
 
-## From answers to arrays
+### From answers to arrays
 
 `field` picks what is verified in each answer and each reference answer:
 
@@ -28,7 +50,7 @@ The answers become an array with a `question` and a `run` dimension. Repeated ru
 (`evaluate(repeat=5)`) show how consistent an agent is. A missing or failed answer is NaN (not a
 number), which `scores` leaves out; `.missing` counts these runs per agent.
 
-## Metrics
+### Metrics
 
 A metric is any function `metric(fcst, obs, **options)`, as every metric in `scores` is. Options go
 to every metric; an option given as `each(...)` is swept and becomes a coordinate:
@@ -42,7 +64,7 @@ All statistics come from `scores`; what `scores` does not have, delta-agent-eval
 detection (POD), false alarm ratio (FAR), critical success index (CSI) and frequency bias, over all
 questions and runs.
 
-## The result
+### The result
 
 `.on(report)` returns a `Verification`: its `.data` is an xarray Dataset with a variable per measure,
 `v["mae"]` one of them, `.to_frame()` a tidy table and `.plot()` an
@@ -54,7 +76,7 @@ errors = verify(None, mae).on(agent=report, without_tools=baseline)
 ```
 
 Whether a difference holds is a question for the statistical tests of `scores`, such as its
-Diebold-Mariano test on the difference in error per question: see [Comparing agents](example/comparing-agents.md).
+Diebold-Mariano test on the difference in error per question: see [Comparing agents](reference/computed/comparing-agents.md).
 
 `verify(...)` is also a report evaluator of pydantic-evals:
 `Dataset(..., report_evaluators=[verify("floods", contingency)])`. `Jargon` checks one answer at a

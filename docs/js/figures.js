@@ -488,7 +488,36 @@
     draw();
   }
 
-  const KINDS = { errors, contingency, fss, ensemble, compare, words, jargon, steps };
+  // The four places of an evaluation, like a periodic table: what the answer is held against (a row)
+  // and how (a column). Each place shows its question; a place without examples is empty.
+  function quadrants(figure, d) {
+    const intro = "Every evaluation has a place here: what the answer is held against, a <b>reference</b> answer or " +
+      "<b>requirements</b>, and how, <b>computed</b> the same way every time or <b>judged</b>. Hover over a place; click to open it.";
+    const grid = tag("div", { class: "fig-quadrants" }, figure);
+    const caption = tag("figcaption", { "aria-live": "polite" }, figure);
+    tag("span", {}, grid);
+    const heads = d.how.map(h => tag("span", { class: "fig-axis fig-how" }, grid, h));
+    const rows = [];
+    d.cells.forEach((c, i) => {
+      const r = Math.floor(i / 2), k = i % 2;
+      if (k === 0) rows.push(tag("span", { class: "fig-axis fig-against" }, grid, d.against[r]));
+      const a = tag("a", { class: `fig-cell${c.empty ? " fig-empty" : ""}`, href: c.href }, grid);
+      tag("span", { class: "fig-question" }, a, c.question);
+      if (c.empty) tag("span", { class: "fig-status" }, a, "empty");
+      const show = on => {
+        a.classList.toggle("fig-on", on);
+        rows[r].classList.toggle("fig-on", on);
+        heads[k].classList.toggle("fig-on", on);
+        grid.classList.toggle("fig-focus", on);
+        caption.innerHTML = on ? `<b>${d.against[r]}, ${d.how[k].toLowerCase()}.</b> ${c.about}` : intro;
+      };
+      ["pointerenter", "focus"].forEach(e => a.addEventListener(e, () => show(true)));
+      ["pointerleave", "blur"].forEach(e => a.addEventListener(e, () => show(false)));
+    });
+    caption.innerHTML = intro;
+  }
+
+  const KINDS = { quadrants, errors, contingency, fss, ensemble, compare, words, jargon, steps };
 
   function mount(figure) {
     if (figure.dataset.mounted) return;

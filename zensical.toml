@@ -11,15 +11,24 @@ extra_javascript = ["js/figures.js"]
 nav = [
   { "Overview" = "index.md" },
   { "Installation" = "installation.md" },
-  { "Example usage" = [
-    "example/index.md",
-    { "Continuous errors" = "example/continuous-errors.md" },
-    { "Yes or no" = "example/yes-or-no.md" },
-    { "Maps" = "example/maps.md" },
-    { "Ensembles" = "example/ensembles.md" },
-    { "Comparing agents" = "example/comparing-agents.md" },
-    { "Probability words" = "example/probability-words.md" },
-    { "Plain language" = "example/plain-language.md" },
+  { "Against a reference" = [
+    { "Computed" = [
+      "reference/computed/index.md",
+      { "Continuous errors" = "reference/computed/continuous-errors.md" },
+      { "Yes or no" = "reference/computed/yes-or-no.md" },
+      { "Maps" = "reference/computed/maps.md" },
+      { "Ensembles" = "reference/computed/ensembles.md" },
+      { "Comparing agents" = "reference/computed/comparing-agents.md" },
+      { "Probability words" = "reference/computed/probability-words.md" },
+    ] },
+    { "Judged" = ["reference/judged/index.md"] },
+  ] },
+  { "Against requirements" = [
+    { "Computed" = [
+      "requirements/computed/index.md",
+      { "Plain language" = "requirements/computed/plain-language.md" },
+    ] },
+    { "Judged" = ["requirements/judged/index.md"] },
   ] },
   { "How it works" = "how-it-works.md" },
   { "Background" = [
@@ -87,21 +96,26 @@ full_output = "llms-full.txt"
 
 [project.plugins.llmstxt.sections]
 "Getting started" = [
-  { "index.md" = "What it measures, and the steps of verify" },
+  { "index.md" = "The four places of an evaluation" },
   { "installation.md" = "Installation" },
 ]
-"Examples" = [
-  { "example/index.md" = "One kind of measure per page" },
-  { "example/continuous-errors.md" = "Errors of a number" },
-  { "example/yes-or-no.md" = "Yes or no, and a probability" },
-  { "example/maps.md" = "A map per lead time" },
-  { "example/ensembles.md" = "An ensemble" },
-  { "example/comparing-agents.md" = "Two agents side by side" },
-  { "example/probability-words.md" = "Probability words, as readers take them" },
-  { "example/plain-language.md" = "Water terms laypeople misread" },
+"Against a reference" = [
+  { "reference/computed/index.md" = "Computed against a reference" },
+  { "reference/computed/continuous-errors.md" = "Errors of a number" },
+  { "reference/computed/yes-or-no.md" = "Yes or no, and a probability" },
+  { "reference/computed/maps.md" = "A map per lead time" },
+  { "reference/computed/ensembles.md" = "An ensemble" },
+  { "reference/computed/comparing-agents.md" = "Two agents side by side" },
+  { "reference/computed/probability-words.md" = "Probability words, as readers take them" },
+  { "reference/judged/index.md" = "Judged against a reference" },
+]
+"Against requirements" = [
+  { "requirements/computed/index.md" = "Computed against requirements" },
+  { "requirements/computed/plain-language.md" = "Water terms laypeople misread" },
+  { "requirements/judged/index.md" = "Judged against requirements" },
 ]
 "User guide" = [
-  { "how-it-works.md" = "From answers to arrays, metrics and the result" },
+  { "how-it-works.md" = "The four places, and the steps of verify" },
   { "probability-phrases.md" = "How readers take probability words" },
   { "water-terms.md" = "Water terms laypeople read differently" },
   { "verification-terms.md" = "The agent-eval words in forecast verification and in scores" },

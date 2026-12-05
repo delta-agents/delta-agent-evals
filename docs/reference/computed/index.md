@@ -1,4 +1,7 @@
-# Example usage
+# Computed against a reference
+
+**How well does the answer match the reference?** A measure compares the answer with the reference
+answer, the same way every time.
 
 A dataset of questions as text, an agent, and one line of `verify`:
 
@@ -25,4 +28,3 @@ site was built.
 | [Ensembles](ensembles.md) | An ensemble | What will the water level be? |
 | [Comparing agents](comparing-agents.md) | Two agents | Better than without tools? |
 | [Probability words](probability-words.md) | A word such as "likely" | How likely is it to flood? |
-| [Plain language](plain-language.md) | Text | Do people understand the answer? |
