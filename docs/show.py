@@ -202,7 +202,7 @@ def quadrants() -> dict:
 
 FIGURES = {
     "quadrants": quadrants,
-    "steps": numbers,
+    "steps": dict,  # shapes only, no data
     "errors": numbers,
     "contingency": yes_or_no,
     "fss": maps,
