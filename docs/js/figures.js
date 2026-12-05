@@ -408,11 +408,11 @@
     const S = 10, U = 13, V = 5, GAP = 94, CX = 50, TOP = 4 * GAP + 20, W = 460;
     const names = ["questions", "answers", "arrays", "metric", "Verification"];
     const texts = [
-      "A pydantic-evals <code>Dataset</code>: each case is a question as text, with its reference answer.",
-      "pydantic-evals runs the agent on every question, once or several times (<code>repeat</code>); a run can fail.",
-      "<code>verify</code> takes one field of every answer and reference answer as two arrays, <code>fcst</code> along question and run, <code>obs</code> along question; a failed run is NaN.",
-      "Any metric of <code>scores</code> compares the two arrays; NaN is left out, and ratios are pooled over all questions and runs.",
-      "One <code>Verification</code>: the measures as an xarray Dataset, with <code>.missing</code>, <code>.to_frame()</code> and <code>.plot()</code>.",
+      "The questions as text, each with its reference answer.",
+      "The agent answers every question, once or several times.",
+      "<code>verify</code> puts the answers and the reference answers side by side, as two arrays.",
+      "A metric of <code>scores</code> compares the two.",
+      "The measures, in one result.",
     ];
     const intro = "From the questions up to one <code>Verification</code>: pydantic-evals runs the questions, <code>verify</code> does the rest. Hover over a plate.";
     const P = (u, v, z) => [CX + (u - v) * 0.866 * S, TOP + (u + v) * 0.5 * S - z];
@@ -425,10 +425,10 @@
 
     // what each plate holds, in its own coordinates: u along it (0 to U), v across it (0 to V); the
     // same spot on the next plate is straight above, so a thread shows where each part goes
-    const cell = (g, u, v, ink, dashed = false, w = 1.1) => el("rect", { x: u, y: v - 0.35, width: w, height: 0.7, fill: dashed ? "none" : C("plate"), stroke: C(ink), "stroke-width": 0.07, "stroke-dasharray": dashed ? "0.25 0.18" : null }, g);
+    const cell = (g, u, v, ink, w = 1.1) => el("rect", { x: u, y: v - 0.35, width: w, height: 0.7, fill: C("plate"), stroke: C(ink), "stroke-width": 0.07 }, g);
     const rule = (g, u0, u1, v, ink = "mid") => el("line", { x1: u0, y1: v, x2: u1, y2: v, stroke: C(ink), "stroke-width": 0.18, "stroke-linecap": "round" }, g);
-    const rows = [1, 2, 3, 4], runs = [1, 2.5, 4], REF = 10, NAN = [2.5, 4];
-    const answers = g => rows.forEach(v => runs.forEach(u => cell(g, u, v, "answer", u === NAN[0] && v === NAN[1])));
+    const rows = [1, 2, 3, 4], runs = [1, 2.5, 4], REF = 10;
+    const answers = g => rows.forEach(v => runs.forEach(u => cell(g, u, v, "answer")));
     const content = [
       g => rows.forEach((v, q) => { rule(g, 1, 5 + (q % 2) * 2, v); rule(g, REF, REF + 1.1, v, "hi"); }),
       answers,
@@ -437,14 +437,10 @@
         rows.forEach(v => [1.55, REF + 0.55].forEach(u => el("path", { d: `M${u},${v} C${(u + 7) / 2},${v} ${(u + 7) / 2},2.5 7,2.5`, fill: "none", stroke: C("lo"), "stroke-width": 0.08 }, g)));
         el("circle", { cx: 7, cy: 2.5, r: 0.55, fill: C("answer") }, g);
       },
-      g => { cell(g, 1, 1.2, "answer", false, 6.5); cell(g, 1, 2.5, "answer", false, 9); cell(g, 1, NAN[1], "mid", false, 3); },
+      g => [6.5, 9, 4.5].forEach((w, i) => cell(g, 1, 1.2 + i * 1.3, "answer", w)),
     ];
-    // [from plate, to plate, u, v, ink, dashed]: an answer into fcst, the reference into obs, the merged
-    // measure up to the result, and the failed run past the metric into missing
-    const threads = [
-      [0, 2, 1.55, 1, "answer"], [0, 2, REF + 0.55, 1, "hi"], [3, 4, 7, 2.5, "answer"],
-      [1, 4, NAN[0] + 0.55, NAN[1], "mid", true],
-    ];
+    // [from plate, to plate, u, v, ink]: an answer into one array, the reference into the other, the metric up to the result
+    const threads = [[0, 2, 1.55, 1, "answer"], [0, 2, REF + 0.55, 1, "hi"], [3, 4, 7, 2.5, "answer"]];
 
     function draw() {
       svg.replaceChildren();
@@ -459,9 +455,9 @@
         g.addEventListener("pointerenter", () => choose(i));
       });
       // the threads over all plates, with a dot where they start and land
-      threads.forEach(([a, b, u, v, ink, dashed]) => {
+      threads.forEach(([a, b, u, v, ink]) => {
         const [x, y0] = P(u, v, a * GAP), y1 = P(u, v, b * GAP)[1];
-        el("line", { x1: x, y1: y0, x2: x, y2: y1, stroke: C(ink), "stroke-width": 0.9, "stroke-dasharray": dashed ? "3 2" : null, "pointer-events": "none" }, svg);
+        el("line", { x1: x, y1: y0, x2: x, y2: y1, stroke: C(ink), "stroke-width": 0.9, "pointer-events": "none" }, svg);
         [y0, y1].forEach(y => el("circle", { cx: x, cy: y, r: 2, fill: C(ink), "pointer-events": "none" }, svg));
       });
       // who does which steps, beside the names: pydantic-evals the first two plates, verify the other three
