@@ -26,7 +26,6 @@ site was built.
 | [Yes or no](yes-or-no.md) | Yes or no, and a probability | Will it flood? |
 | [Maps](maps.md) | A map per lead time | Where is the water, every hour? |
 | [Ensembles](ensembles.md) | An ensemble | What will the water level be? |
-| [Comparing agents](comparing-agents.md) | Two agents | Better than without tools? |
 | [Probability words](probability-words.md) | A word such as "likely" | How likely is it to flood? |
 
 ## The answers
@@ -61,5 +60,5 @@ verify(None, percent_within_x, threshold=each(0.1, 0.25, 0.5))
 `contingency` puts the measures of one contingency table of `scores` in the same form: the
 probability of detection (POD), false alarm ratio (FAR), critical success index (CSI) and frequency
 bias, over all questions and runs. Whether a difference between agents holds is a question for the
-statistical tests of `scores`, such as its Diebold-Mariano test: see [Comparing agents](comparing-agents.md).
-For the words of forecast verification behind each measure, see [In verification terms](../../verification-terms.md).
+statistical tests of `scores`, such as its Diebold-Mariano test: see [Comparing agents](../../comparing-agents.md).
+For the words of forecast verification behind each measure, see [In verification terms](verification-terms.md).

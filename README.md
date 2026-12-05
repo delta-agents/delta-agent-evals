@@ -102,7 +102,7 @@ fss["fss_2d"]  # per hour: 1.00, 0.75, 0.67 per 25 m pixel; 1.00, 0.92, 0.83 ove
 | [Yes or no](https://delta-agents.github.io/delta-agent-evals/reference/computed/yes-or-no/) | [yes_or_no.py](examples/yes_or_no.py) | Will it flood? |
 | [Maps](https://delta-agents.github.io/delta-agent-evals/reference/computed/maps/) | [spatial_fss.py](examples/spatial_fss.py) | Where is the water, every hour? |
 | [Ensembles](https://delta-agents.github.io/delta-agent-evals/reference/computed/ensembles/) | [ensembles.py](examples/ensembles.py) | What will the water level be? |
-| [Comparing agents](https://delta-agents.github.io/delta-agent-evals/reference/computed/comparing-agents/) | [comparing_agents.py](examples/comparing_agents.py) | Better than without tools? |
+| [Comparing agents](https://delta-agents.github.io/delta-agent-evals/comparing-agents/) | [comparing_agents.py](examples/comparing_agents.py) | Better than without tools? |
 | [Probability words](https://delta-agents.github.io/delta-agent-evals/reference/computed/probability-words/) | [probability_words.py](examples/probability_words.py) | How likely is it to flood? |
 | [Plain language](https://delta-agents.github.io/delta-agent-evals/requirements/computed/plain-language/) | [plain_language.py](examples/plain_language.py) | Do people understand the answer? |
 

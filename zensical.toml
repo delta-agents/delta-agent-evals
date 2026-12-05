@@ -18,8 +18,8 @@ nav = [
       { "Yes or no" = "reference/computed/yes-or-no.md" },
       { "Maps" = "reference/computed/maps.md" },
       { "Ensembles" = "reference/computed/ensembles.md" },
-      { "Comparing agents" = "reference/computed/comparing-agents.md" },
       { "Probability words" = "reference/computed/probability-words.md" },
+      { "In verification terms" = "reference/computed/verification-terms.md" },
     ] },
     { "Judged" = ["reference/judged/index.md"] },
   ] },
@@ -30,11 +30,13 @@ nav = [
     ] },
     { "Judged" = ["requirements/judged/index.md"] },
   ] },
-  { "How it works" = "how-it-works.md" },
+  { "How it works" = [
+    "how-it-works.md",
+    { "Comparing agents" = "comparing-agents.md" },
+  ] },
   { "Background" = [
     { "Reading probability words" = "probability-phrases.md" },
     { "Reading water terms" = "water-terms.md" },
-    { "In verification terms" = "verification-terms.md" },
   ] },
   { "API reference" = "api.md" },
   { "Contributing" = "contributing.md" },
@@ -105,8 +107,8 @@ full_output = "llms-full.txt"
   { "reference/computed/yes-or-no.md" = "Yes or no, and a probability" },
   { "reference/computed/maps.md" = "A map per lead time" },
   { "reference/computed/ensembles.md" = "An ensemble" },
-  { "reference/computed/comparing-agents.md" = "Two agents side by side" },
   { "reference/computed/probability-words.md" = "Probability words, as readers take them" },
+  { "reference/computed/verification-terms.md" = "The agent-eval words in forecast verification and in scores" },
   { "reference/judged/index.md" = "Judged against a reference" },
 ]
 "Against requirements" = [
@@ -116,9 +118,9 @@ full_output = "llms-full.txt"
 ]
 "User guide" = [
   { "how-it-works.md" = "The four places, and the steps of verify" },
+  { "comparing-agents.md" = "Agents side by side, in every place" },
   { "probability-phrases.md" = "How readers take probability words" },
   { "water-terms.md" = "Water terms laypeople read differently" },
-  { "verification-terms.md" = "The agent-eval words in forecast verification and in scores" },
   { "api.md" = "Generated from the docstrings" },
   { "contributing.md" = "Issues, pull requests and this site" },
 ]

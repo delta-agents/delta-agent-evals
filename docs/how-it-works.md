@@ -28,7 +28,7 @@ verify(field, *metrics, reference=None, **options).on(report)
 - **metrics** are any functions `metric(fcst, obs, **options)`, as every metric of `scores` is. All
   statistics come from `scores`; what it does not have, delta-agent-evals does not compute.
 - **report** is a pydantic-evals report. Several reports, one per agent, go side by side:
-  `.on(agent=report, baseline=other)`.
+  `.on(agent=report, baseline=other)`, in every place; see [Comparing agents](comparing-agents.md).
 
 The result is one `Verification`: the measures as an xarray Dataset, a table with `.to_frame()` and a
 figure with `.plot()`. `verify(...)` also works as a report evaluator of pydantic-evals.
